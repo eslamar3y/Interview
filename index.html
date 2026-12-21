@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1521">
+<title>مقابلات Laravel</title>
+<style>
+:root {
+  --bg: #0b0f17;
+  --surface: #0f1521;
+  --card: #141b2b;
+  --card2: #1a2336;
+  --border: #243049;
+  --text: #e6edf7;
+  --muted: #8a99b5;
+  --lv1: #10b981;
+  --lv2: #f59e0b;
+  --lv3: #ef4444;
+  --bm: #ffd54a;
+  --c1: #00cfff;
+  --c2: #7c3aed;
+  --r: 14px;
+  --r2: 10px;
+  --header-h: 52px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Tahoma, sans-serif;
+  line-height: 1.75;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+}
+
+/* ==================== Header ==================== */
+header {
+  position: relative;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--r2);
+  cursor: pointer;
+  font-size: 17px;
+  transition: background .15s, border-color .15s, transform .1s;
+  flex-shrink: 0;
+}
+.icon-btn:active {
+  transform: scale(0.95);
+  background: var(--card2);
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 16px;
+  background: linear-gradient(90deg, var(--c1), var(--c2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-pill {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+.header-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: rgba(36, 48, 73, 0.5);
+  overflow: hidden;
+}
+
+#progressFill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--c1), var(--c2));
+  transition: width .35s ease;
+}
+
+/* ==================== Layout ==================== */
+.wrap {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Backdrop */
+#backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 13, 0.72);
+  backdrop-filter: blur(2px);
+  z-index: 45;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+#backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ==================== Slide-Over Drawer ==================== */
+#drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(86vw, 330px);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  transform: translateX(100%);
+  transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: -10px 0 36px rgba(0, 0, 0, 0.55);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-head {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.drawer-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Stats Grid inside Drawer */
+.drawer-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 10px 12px 6px;
+  flex-shrink: 0;
+}
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 6px 4px;
+  text-align: center;
+}
+.stat-num {
+  font-weight: 800;
+  font-size: 12.5px;
+  line-height: 1.2;
+  direction: ltr;
+}
+.stat-lbl {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.stat.lv1 .stat-num { color: var(--lv1); }
+.stat.lv2 .stat-num { color: var(--lv2); }
+.stat.lv3 .stat-num { color: var(--lv3); }
+.stat.bm  .stat-num { color: var(--bm); }
+
+/* Filter Tabs */
+.level-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 6px 12px 8px;
+  flex-shrink: 0;
+}
+.level-tab {
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  border-radius: var(--r2);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  transition: .2s;
+  white-space: nowrap;
+}
+.level-tab[data-level="1"].active { background: var(--lv1); color: #04130d; border-color: var(--lv1); }
+.level-tab[data-level="2"].active { background: var(--lv2); color: #1a1202; border-color: var(--lv2); }
+.level-tab[data-level="3"].active { background: var(--lv3); color: #1a0404; border-color: var(--lv3); }
+.level-tab[data-level="bm"].active { background: var(--bm); color: #1f1700; border-color: var(--bm); }
+
+/* Search Box */
+.search-box {
+  position: relative;
+  padding: 0 12px 8px;
+  flex-shrink: 0;
+}
+#searchInput {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-family: inherit;
+}
+#searchInput:focus {
+  outline: none;
+  border-color: var(--c1);
+}
+#clearSearchBtn {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-60%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: var(--card2);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+#clearSearchBtn.show {
+  display: inline-flex;
+}
+
+#drawerCount {
+  padding: 0 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* Nav List */
+#navList {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 10px 20px;
+}
+.nav-item {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: var(--r2);
+  cursor: pointer;
+  font-size: 13.5px;
+  border: 1px solid transparent;
+  transition: background .15s, border-color .15s;
+}
+.nav-item:hover { background: var(--card); }
+.nav-item.active {
+  background: var(--card2);
+  border-color: var(--c1);
+}
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.nav-item.lv1 .nav-dot { background: var(--lv1); }
+.nav-item.lv2 .nav-dot { background: var(--lv2); }
+.nav-item.lv3 .nav-dot { background: var(--lv3); }
+.nav-num {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 22px;
+  direction: ltr;
+  text-align: center;
+}
+.nav-txt {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.nav-item.seen .nav-txt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.nav-item.active .nav-txt {
+  color: var(--text);
+  font-weight: 700;
+}
+.nav-bm {
+  color: var(--bm);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.empty {
+  padding: 36px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* ==================== Main Reading Area ==================== */
+.main-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 14px 28px;
+}
+
+.content-inner {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.placeholder {
+  display: flex;
+  min-height: 55vh;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+  padding: 20px;
+}
+
+/* Question Header */
+.q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.q-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.badge {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.badge.lv1 { background: rgba(16, 185, 129, 0.16); color: var(--lv1); }
+.badge.lv2 { background: rgba(245, 158, 11, 0.16); color: var(--lv2); }
+.badge.lv3 { background: rgba(239, 68, 68, 0.16); color: var(--lv3); }
+.q-topic {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.q-id-tag {
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  direction: ltr;
+}
+
+.q-title {
+  font-size: 19.5px;
+  font-weight: 800;
+  line-height: 1.48;
+  margin-bottom: 14px;
+  color: #f3f7ff;
+}
+
+/* Short Answer Card */
+.short {
+  background: linear-gradient(135deg, rgba(0, 207, 255, 0.09), rgba(124, 58, 237, 0.09));
+  border: 1px solid var(--border);
+  border-right: 3px solid var(--c1);
+  border-radius: var(--r2);
+  padding: 13px 14px;
+  margin-bottom: 14px;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.short-lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--c1);
+  margin-bottom: 4px;
+  letter-spacing: 0.4px;
+}
+
+/* Accordion Sections */
+.sec {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.sec-head {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14.5px;
+  user-select: none;
+  transition: background .15s;
+}
+.sec-head:active { background: var(--card2); }
+.chev {
+  transition: transform .25s ease;
+  color: var(--muted);
+  font-size: 16px;
+}
+.sec.open .chev { transform: rotate(180deg); }
+
+.sec-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .26s ease;
+}
+.sec.open .sec-body {
+  grid-template-rows: 1fr;
+}
+.sec-inner-wrap {
+  overflow: hidden;
+  min-height: 0;
+}
+.sec-inner-wrap p {
+  padding: 0 14px 14px;
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: #dce5f4;
+}
+
+/* Code Block with Dedicated Toolbar */
+.code-wrap {
+  margin: 0 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+  background: #0a0e16;
+}
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: #111827;
+  border-bottom: 1px solid var(--border);
+  direction: ltr;
+}
+.code-lang {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-family: "Fira Code", Consolas, monospace;
+}
+.copy-btn {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 4px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: .15s;
+}
+.copy-btn:active { transform: scale(0.96); }
+.copy-btn.copied {
+  color: var(--lv1);
+  border-color: var(--lv1);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.code {
+  padding: 12px 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  direction: ltr;
+  text-align: left;
+  font-family: "Fira Code", "Consolas", monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  margin: 0;
+}
+.code .kw  { color: #ff7b9c; }
+.code .fn  { color: #82aaff; }
+.code .str { color: #c3e88d; }
+.code .cm  { color: #64748b; font-style: italic; }
+.code .cls { color: #ffcb6b; }
+.code .var { color: #f78c6c; }
+.code .num { color: #f78c6c; }
+
+/* Tip Box */
+.tip {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: var(--r2);
+  padding: 13px 14px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #f3e4c3;
+}
+
+/* ==================== Sticky Bottom Nav Bar ==================== */
+.bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 25;
+}
+
+.b-btn {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: var(--r2);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, opacity .15s, transform .1s;
+}
+.b-btn:active:not(:disabled) {
+  transform: scale(0.96);
+  background: var(--card2);
+}
+.b-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.b-nav {
+  min-width: 92px;
+}
+.b-center {
+  flex: 1;
+  max-width: 130px;
+  font-size: 12.5px;
+  color: var(--muted);
+  direction: ltr;
+}
+.b-bm {
+  width: 46px;
+  padding: 0;
+  font-size: 18px;
+  color: var(--muted);
+}
+.b-bm.on {
+  color: var(--bm);
+  border-color: var(--bm);
+  background: rgba(255, 213, 74, 0.12);
+}
+
+/* ==================== Toast ==================== */
+#toast {
+  position: fixed;
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--card2);
+  border: 1px solid var(--c1);
+  color: var(--text);
+  padding: 8px 18px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+  z-index: 100;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* ==================== Desktop Enhancement (>860px) ==================== */
+@media (min-width: 861px) {
+  #menuBtn, #closeDrawerBtn, #backdrop {
+    display: none !important;
+  }
+  #drawer {
+    position: static;
+    width: 320px;
+    transform: none !important;
+    box-shadow: none;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  .drawer-head {
+    display: none;
+  }
+  #content {
+    padding: 26px 34px 36px;
+  }
+  .q-title {
+    font-size: 24px;
+  }
+  .bottom-bar {
+    padding: 12px 34px;
+    justify-content: center;
+    gap: 14px;
+  }
+  .b-nav {
+    min-width: 120px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-right">
+    <button id="menuBtn" class="icon-btn" aria-label="القائمة">☰</button>
+    <div class="logo">⚡ مقابلات Laravel</div>
+  </div>
+  <div class="header-left">
+    <div id="progressLabel" class="progress-pill">0/76 · 0%</div>
+    <button id="quickSearchBtn" class="icon-btn" aria-label="بحث">🔍</button>
+  </div>
+  <div class="header-progress-track">
+    <div id="progressFill"></div>
+  </div>
+</header>
+
+<div id="backdrop"></div>
+
+<div class="wrap">
+  <aside id="drawer" aria-label="قائمة الأسئلة">
+    <div class="drawer-head">
+      <span class="drawer-title">📚 قائمة الأسئلة</span>
+      <button id="closeDrawerBtn" class="icon-btn" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div id="drawerStats" class="drawer-stats"></div>
+
+    <div class="level-tabs">
+      <button class="level-tab" data-level="1">أساسي</button>
+      <button class="level-tab" data-level="2">متوسط</button>
+      <button class="level-tab" data-level="3">متقدم</button>
+      <button class="level-tab" data-level="bm">★ محفوظ</button>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="ابحث في كل الأسئلة..." autocomplete="off">
+      <button id="clearSearchBtn" aria-label="مسح البحث">✕</button>
+    </div>
+
+    <div id="drawerCount">76 سؤال</div>
+    <div id="navList"></div>
+  </aside>
+
+  <div class="main-col">
+    <main id="content"></main>
+
+    <nav class="bottom-bar" aria-label="التنقل بين الأسئلة">
+      <button id="prevBtn" class="b-btn b-nav">→ السابق</button>
+      <button id="indexPill" class="b-btn b-center" title="فتح القائمة">1 / 76</button>
+      <button id="bottomBmBtn" class="b-btn b-bm" aria-label="حفظ السؤال">☆</button>
+      <button id="nextBtn" class="b-btn b-nav">التالي ←</button>
+    </nav>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const questions = [
+  {
+    id: 1, level: 1, topic: "MVC Pattern",
+    question: "اشرح نمط MVC وازاي Laravel بيطبّقه؟",
+    explanation: "MVC بيفصل التطبيق لتلات طبقات: Model (البيانات والمنطق)، View (العرض/الـ UI)، Controller (الوسيط اللي بيستقبل الطلب وينسّق بينهم). الهدف فصل الاهتمامات (Separation of Concerns) عشان الكود يبقى منظّم وأسهل في الصيانة.",
+    answer: "في Laravel: الـ Route بيوجّه الطلب للـ Controller، الـ Controller بيتعامل مع الـ Model (Eloquent) لجلب البيانات، وبعدين بيرجّع View (Blade) فيها البيانات.",
+    example: `<span class="cm">// routes/web.php</span>\n<span class="cls">Route</span>::<span class="fn">get</span>(<span class="str">"/posts"</span>, [<span class="cls">PostController</span>::<span class="kw">class</span>, <span class="str">"index"</span>]);\n\n<span class="cm">// Controller</span>\n<span class="kw">class</span> <span class="cls">PostController</span> {\n    <span class="kw">public function</span> <span class="fn">index</span>() {\n        <span class="var">$posts</span> = <span class="cls">Post</span>::<span class="fn">all</span>();        <span class="cm">// Model</span>\n        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">"posts.index"</span>, <span class="fn">compact</span>(<span class="str">"posts"</span>)); <span class="cm">// View</span>\n    }\n}`,
+    tip: "Laravel بيضيف طبقات إضافية زي Requests للـ validation وResources لتنسيق الـ API — استخدمها عشان الـ Controller يفضل نضيف.",
+    shortAnswer: "فصل التطبيق لـ Model (بيانات) + View (عرض) + Controller (تنسيق). في Laravel: Route → Controller → Model → View."
+  },
+  {
+    id: 2, level: 1, topic: "Composer",
+    question: "ايه هو Composer وايه الفرق بين require و require-dev؟",
+    explanation: "Composer هو مدير الـ dependencies بتاع PHP. بيقرأ ملف composer.json ويثبّت المكتبات في فولدر vendor، وبيعمل autoloading تلقائي للكلاسات.",
+    answer: "composer require لتثبيت مكتبات لازمة في الإنتاج، composer require --dev لمكتبات التطوير بس (زي PHPUnit وDebugbar) اللي مش بتترفع للإنتاج.",
+    example: `<span class="cm"># مكتبة للإنتاج</span>\ncomposer require guzzlehttp/guzzle\n\n<span class="cm"># مكتبة للتطوير فقط</span>\ncomposer require --dev phpunit/phpunit\n\n<span class="cm"># تثبيت بدون dev في الإنتاج</span>\ncomposer install --no-dev --optimize-autoloader`,
+    tip: "في الإنتاج استخدم composer install --no-dev --optimize-autoloader عشان أداء أسرع وحجم أصغر.",
+    shortAnswer: "مدير dependencies لـ PHP. require = مكتبات الإنتاج، require --dev = أدوات التطوير فقط."
+  },
+  {
+    id: 3, level: 1, topic: "Artisan",
+    question: "ايه هو Artisan وايه أهم أوامره؟",
+    explanation: "Artisan هو الـ CLI بتاع Laravel — أداة سطر أوامر بتوفّر عليك شغل كتير: إنشاء كلاسات، تشغيل migrations، مسح cache، وكمان تقدر تعمل أوامر خاصة بيك.",
+    answer: "أوامر شائعة: make:* (إنشاء controllers/models/...)، migrate، route:list، tinker، queue:work، وoptimize للإنتاج.",
+    example: `php artisan make:model Post -mcr   <span class="cm"># model + migration + controller + resource</span>\nphp artisan migrate\nphp artisan route:list\nphp artisan tinker             <span class="cm"># REPL تفاعلي</span>\nphp artisan make:command SendEmails`,
+    tip: "php artisan make:model Post -mcr بيعمل الموديل + migration + controller + ك resource دفعة واحدة — بيوفّر وقت كبير.",
+    shortAnswer: "CLI بتاع Laravel. أهم أوامره: make:*، migrate، route:list، tinker، queue:work."
+  },
+  {
+    id: 4, level: 1, topic: "Middleware",
+    question: "ايه هو الـ Middleware وامتى تستخدمه؟",
+    explanation: "الـ Middleware طبقة بتتنفّذ قبل أو بعد ما الطلب يوصل للـ Controller — زي فلتر. بتستخدمه للمصادقة، الصلاحيات، تسجيل الطلبات، CORS، وغيرها.",
+    answer: "كلاس فيه method اسمها handle بتستقبل الـ request وclosure اسمها next. تقدر توقف الطلب أو تعدّله قبل ما يكمّل أو ترجع response مختلف.",
+    example: `<span class="kw">class</span> <span class="cls">EnsureUserIsAdmin</span> {\n    <span class="kw">public function</span> <span class="fn">handle</span>(<span class="cls">Request</span> <span class="var">$request</span>, <span class="cls">Closure</span> <span class="var">$next</span>) {\n        <span class="kw">if</span> (! <span class="var">$request</span>-><span class="fn">user</span>()->is_admin) {\n            <span class="fn">abort</span>(<span class="num">403</span>);\n        }\n        <span class="kw">return</span> <span class="var">$next</span>(<span class="var">$request</span>);\n    }\n}\n\n<span class="cm">// الاستخدام</span>\n<span class="cls">Route</span>::<span class="fn">get</span>(<span class="str">"/admin"</span>, ...)->middleware(<span class="str">"admin"</span>);`,
+    tip: "في Laravel 11+ بتسجّل الـ middleware aliases في bootstrap/app.php بدل app/Http/Kernel.php.",
+    shortAnswer: "فلتر بيتنفّذ قبل/بعد الـ Controller (auth، صلاحيات، logging). method handle بترجّع next($request)."
+  },
+  {
+    id: 5, level: 1, topic: "Service Provider",
+    question: "ايه هو الـ Service Provider ودوره؟",
+    explanation: "الـ Service Providers هي مركز تهيئة (bootstrapping) التطبيق. فيها بتسجّل الـ bindings في الـ Service Container، الـ event listeners، الـ middleware، وأي إعدادات لازم تتجهّز قبل ما التطبيق يشتغل.",
+    answer: "كلاس فيه method register (لتسجيل bindings في الـ container — متستخدمش حاجة لسه مش متسجّلة) وmethod boot (بتتنفّذ بعد ما كل الـ providers اتسجّلت).",
+    example: `<span class="kw">class</span> <span class="cls">AppServiceProvider</span> <span class="kw">extends</span> <span class="cls">ServiceProvider</span> {\n    <span class="kw">public function</span> <span class="fn">register</span>(): <span class="kw">void</span> {\n        <span class="var">$this</span>->app-><span class="fn">bind</span>(<span class="cls">PaymentGateway</span>::<span class="kw">class</span>, <span class="cls">StripeGateway</span>::<span class="kw">class</span>);\n    }\n    <span class="kw">public function</span> <span class="fn">boot</span>(): <span class="kw">void</span> {\n        <span class="cls">Paginator</span>::<span class="fn">useBootstrap</span>();\n    }\n}`,
+    tip: "القاعدة: register = تسجيل bindings بس. boot = أي حاجة محتاجة باقي الخدمات تكون اتسجّلت بالفعل.",
+    shortAnswer: "مركز تهيئة التطبيق. register() لتسجيل bindings في الـ container، boot() للتهيئة بعد تسجيل كل الـ providers."
+  },
+  {
+    id: 6, level: 1, topic: "Blade",
+    question: "ايه مميزات Blade Templating Engine؟",
+    explanation: "Blade هو محرّك القوالب بتاع Laravel. بيديك syntax نضيف للتحكّم (شروط/لوبات)، يعمل escape تلقائي للحماية من XSS، وبيدعم components وlayouts لإعادة الاستخدام، وبيتـحوّل لـ PHP عادي ويتـcache فبيبقى سريع.",
+    answer: "أهم مميزاته: escaping تلقائي بـ {{ }} ، التحكّم بـ @if/@foreach، الوراثة بـ @extends/@section، وComponents (<x-alert/>) لإعادة استخدام أجزاء الـ UI.",
+    example: `<span class="cm">-- escaping تلقائي ضد XSS --</span>\n&lt;h1&gt;&#123;&#123; $title &#125;&#125;&lt;/h1&gt;\n\n@foreach ($posts as $post)\n    &lt;x-post-card :post="$post" /&gt;\n@endforeach\n\n@if ($user->isAdmin())\n    &lt;a href="/admin"&gt;لوحة التحكم&lt;/a&gt;\n@endif`,
+    tip: "استخدم {{ }} دايماً (بيعمل escape)، و {!! !!} بحذر شديد للـ HTML الموثوق فقط لأنها مش بتعمل escape.",
+    shortAnswer: "محرّك قوالب Laravel: escaping تلقائي، @if/@foreach، وراثة @extends/@section، وComponents لإعادة الاستخدام."
+  },
+  {
+    id: 7, level: 1, topic: "Authentication",
+    question: "ازاي بيشتغل الـ Authentication في Laravel؟",
+    explanation: "الـ Authentication بيتحقّق من هوية المستخدم (مين انت). Laravel بيوفّر Guards (بتحدد ازاي المستخدم بيتخزّن لكل request — session للويب، token للـ API) وProviders (بتحدد ازاي بنجيب المستخدم من الـ DB).",
+    answer: "للويب بتستخدم session guard (Breeze/Jetstream/Fortify بيجهّزوها). للـ API بتستخدم Sanctum بـ tokens. الباسوردات بتتخزّن hashed بـ bcrypt.",
+    example: `<span class="cm">// تسجيل دخول</span>\n<span class="kw">if</span> (<span class="cls">Auth</span>::<span class="fn">attempt</span>([<span class="str">"email"</span> => <span class="var">$email</span>, <span class="str">"password"</span> => <span class="var">$pass</span>])) {\n    <span class="var">$request</span>->session()-><span class="fn">regenerate</span>();\n    <span class="kw">return</span> <span class="fn">redirect</span>()-><span class="fn">intended</span>(<span class="str">"/dashboard"</span>);\n}\n\n<span class="cls">Auth</span>::<span class="fn">user</span>();   <span class="cm">// المستخدم الحالي</span>\n<span class="cls">Auth</span>::<span class="fn">logout</span>();`,
+    tip: "للبدء السريع استخدم Laravel Breeze (بسيط) أو Jetstream (مميزات أكتر). للـ API استخدم Sanctum.",
+    shortAnswer: "يتحقّق من هوية المستخدم عبر Guards (session للويب/token للـ API) وProviders. الباسوردات hashed بـ bcrypt."
+  },
+  {
+    id: 8, level: 1, topic: "CSRF Protection",
+    question: "ايه هو CSRF وازاي Laravel بيحمي منه؟",
+    explanation: "CSRF (Cross-Site Request Forgery) هجوم بيخدع المستخدم المسجّل دخوله إنه ينفّذ طلب مش قاصده (زي تحويل فلوس). Laravel بيحمي بإنه يطلب token سري مع كل طلب POST/PUT/DELETE يتحقّق إنه جاي من موقعك انت.",
+    answer: "Laravel بيولّد CSRF token لكل session، ولازم يتبعت مع أي طلب بيغيّر بيانات. في الفورمز بتحطه بـ @csrf، وبيتحقّق منه الـ VerifyCsrfToken middleware تلقائياً.",
+    example: `<span class="cm">&lt;!-- في فورم Blade --&gt;</span>\n&lt;form method="POST" action="/profile"&gt;\n    @csrf\n    &lt;input name="name"&gt;\n&lt;/form&gt;\n\n<span class="cm">// مع AJAX: ابعت التوكن في الهيدر</span>\n<span class="str">"X-CSRF-TOKEN"</span>: <span class="fn">document</span>.querySelector(<span class="str">'meta[name=csrf-token]'</span>).content`,
+    tip: "الـ API routes (routes/api.php) مش محتاجة CSRF لأنها stateless وبتعتمد على tokens بدل sessions.",
+    shortAnswer: "هجوم تنفيذ طلبات مزيّفة باسم المستخدم. Laravel بيحمي بـ token سري مع كل POST/PUT/DELETE (@csrf)."
+  },
+  {
+    id: 9, level: 1, topic: "Migrations",
+    question: "ايه هي الـ Migrations وليه مهمة؟",
+    explanation: "الـ Migrations زي version control لقاعدة البيانات. بتعرّف هيكل الجداول في كود PHP بدل SQL يدوي، فأي حد في الفريق يقدر يبني نفس الـ DB، وتقدر ترجع لورا (rollback) لو حصل غلط.",
+    answer: "كل migration فيها up (تطبيق التغيير) وdown (التراجع عنه). بتشغّلها بـ php artisan migrate وترجع بـ migrate:rollback.",
+    example: `<span class="kw">public function</span> <span class="fn">up</span>(): <span class="kw">void</span> {\n    <span class="cls">Schema</span>::<span class="fn">create</span>(<span class="str">"posts"</span>, <span class="kw">function</span> (<span class="cls">Blueprint</span> <span class="var">$table</span>) {\n        <span class="var">$table</span>-><span class="fn">id</span>();\n        <span class="var">$table</span>-><span class="fn">string</span>(<span class="str">"title"</span>);\n        <span class="var">$table</span>-><span class="fn">foreignId</span>(<span class="str">"user_id"</span>)->constrained()->cascadeOnDelete();\n        <span class="var">$table</span>-><span class="fn">timestamps</span>();\n    });\n}\n<span class="kw">public function</span> <span class="fn">down</span>(): <span class="kw">void</span> {\n    <span class="cls">Schema</span>::<span class="fn">dropIfExists</span>(<span class="str">"posts"</span>);\n}`,
+    tip: "متعدّلش migration اتشغّلت في الإنتاج — اعمل migration جديدة بالتعديل بدل ما تغيّر القديمة.",
+    shortAnswer: "Version control للـ DB بكود PHP. up() لتطبيق التغيير، down() للتراجع. تشغيل: php artisan migrate."
+  },
+  {
+    id: 10, level: 1, topic: "Caching",
+    question: "ازاي بيشتغل الـ Caching في Laravel؟",
+    explanation: "الـ Cache بيخزّن نتائج العمليات التقيلة (استعلامات، حسابات) عشان ميتعملوش كل مرة. Laravel بيدّيك API موحّد لأكتر من driver (file، redis، memcached، database) تتحكّم فيه من .env.",
+    answer: "بتستخدم Cache::remember() اللي بترجّع القيمة من الكاش لو موجودة، أو بتحسبها وتخزّنها لو مش موجودة. الـ driver بيتحدد بـ CACHE_STORE في .env.",
+    example: `<span class="cm">// .env (في Laravel 11+ اسمها CACHE_STORE مش CACHE_DRIVER)</span>\nCACHE_STORE=redis\n\n<span class="cm">// خزّن النتيجة لمدة 600 ثانية</span>\n<span class="var">$users</span> = <span class="cls">Cache</span>::<span class="fn">remember</span>(<span class="str">"users.active"</span>, <span class="num">600</span>, <span class="kw">function</span> () {\n    <span class="kw">return</span> <span class="cls">User</span>::<span class="fn">where</span>(<span class="str">"active"</span>, <span class="kw">true</span>)-><span class="fn">get</span>();\n});\n\n<span class="cls">Cache</span>::<span class="fn">forget</span>(<span class="str">"users.active"</span>); <span class="cm">// مسح</span>`,
+    tip: "ملاحظة مهمة للإنترفيو: من Laravel 11 المتغيّر بقى CACHE_STORE بدل CACHE_DRIVER. استخدم Cache Tags مع Redis لإبطال مجموعات مرتبطة.",
+    shortAnswer: "يخزّن نتائج العمليات التقيلة. Cache::remember(key, ttl, callback). الـ driver من CACHE_STORE في .env."
+  },
+  {
+    id: 11, level: 1, topic: "OOP",
+    question: "اشرح مبادئ OOP الأربعة بأمثلة من Laravel.",
+    explanation: "OOP بيبني الكود حوالين كائنات (objects) ليها بيانات وسلوك. مبادئه الأربعة: Encapsulation (تغليف البيانات)، Inheritance (الوراثة)، Polymorphism (تعدّد الأشكال)، Abstraction (التجريد).",
+    answer: "Encapsulation: إخفاء البيانات بـ private/protected. Inheritance: كلاس يرث من كلاس (Model extends Model). Polymorphism: نفس الـ method بسلوك مختلف. Abstraction: إخفاء التعقيد ورا interface/abstract class.",
+    example: `<span class="cm">// Inheritance + Encapsulation</span>\n<span class="kw">class</span> <span class="cls">Post</span> <span class="kw">extends</span> <span class="cls">Model</span> {\n    <span class="kw">protected</span> <span class="var">$fillable</span> = [<span class="str">"title"</span>]; <span class="cm">// مغلّف</span>\n}\n\n<span class="cm">// Abstraction + Polymorphism</span>\n<span class="kw">interface</span> <span class="cls">PaymentGateway</span> { <span class="kw">public function</span> <span class="fn">charge</span>(<span class="kw">int</span> <span class="var">$amount</span>); }\n<span class="kw">class</span> <span class="cls">Stripe</span> <span class="kw">implements</span> <span class="cls">PaymentGateway</span> { <span class="kw">public function</span> <span class="fn">charge</span>(<span class="var">$a</span>){ <span class="cm">/*...*/</span> } }\n<span class="kw">class</span> <span class="cls">Paypal</span> <span class="kw">implements</span> <span class="cls">PaymentGateway</span> { <span class="kw">public function</span> <span class="fn">charge</span>(<span class="var">$a</span>){ <span class="cm">/*...*/</span> } }`,
+    tip: "الـ Eloquent Models نفسها مثال حي على OOP: بترث من Model (inheritance) وبتغلّف منطق الوصول للبيانات (encapsulation).",
+    shortAnswer: "Encapsulation (تغليف)، Inheritance (وراثة)، Polymorphism (تعدّد أشكال)، Abstraction (تجريد عبر interfaces)."
+  },
+  {
+    id: 12, level: 1, topic: "PHP 8 Features",
+    question: "ايه أهم مميزات PHP 8 اللي بتستخدمها في Laravel؟",
+    explanation: "PHP 8 جاب تحسينات كبيرة في الأداء (JIT) وفي صياغة الكود. Laravel الحديث بيتطلب PHP 8.1+ وبيستفيد من المميزات دي بشكل كبير.",
+    answer: "أهمها: Constructor Property Promotion، Named Arguments، Match Expression، Nullsafe Operator (?->)، Enums، وReadonly Properties.",
+    example: `<span class="cm">// Constructor Property Promotion</span>\n<span class="kw">class</span> <span class="cls">OrderService</span> {\n    <span class="kw">public function</span> <span class="fn">__construct</span>(\n        <span class="kw">private</span> <span class="cls">PaymentGateway</span> <span class="var">$gateway</span>,\n    ) {}\n}\n\n<span class="cm">// Match + Enum + Nullsafe</span>\n<span class="kw">enum</span> <span class="cls">Status</span>: <span class="kw">string</span> { <span class="kw">case</span> Active = <span class="str">"active"</span>; <span class="kw">case</span> Banned = <span class="str">"banned"</span>; }\n\n<span class="var">$label</span> = <span class="kw">match</span>(<span class="var">$status</span>) {\n    <span class="cls">Status</span>::Active => <span class="str">"نشط"</span>,\n    <span class="cls">Status</span>::Banned => <span class="str">"محظور"</span>,\n};\n<span class="var">$city</span> = <span class="var">$user</span>?->profile?->city;  <span class="cm">// nullsafe</span>`,
+    tip: "استخدم Enums لحالات ثابتة (status, role) بدل النصوص العشوائية — Laravel بيدعم Enum casting في الـ Models مباشرة.",
+    shortAnswer: "Constructor Promotion، Named Args، match، Nullsafe (?->)، Enums، Readonly. Laravel 11/12 يتطلب PHP 8.2+."
+  },
+  {
+    id: 13, level: 1, topic: "Routing",
+    question: "ازاي بيشتغل الـ Routing في Laravel؟",
+    explanation: "الـ Router بيربط الـ URL والـ HTTP method بكود معيّن (closure أو controller). بيدعم parameters، أسماء للـ routes، groups بـ middleware/prefix، وModel Binding.",
+    answer: "بتعرّف الـ routes في routes/web.php وroutes/api.php. بتدعم {param}، الأسماء بـ ->name()، والـ Route Model Binding اللي بيحقن الموديل تلقائياً.",
+    example: `<span class="cls">Route</span>::<span class="fn">get</span>(<span class="str">"/posts/{post}"</span>, [<span class="cls">PostController</span>::<span class="kw">class</span>, <span class="str">"show"</span>])->name(<span class="str">"posts.show"</span>);\n\n<span class="cm">// Route Model Binding — بيجيب الـ Post تلقائياً</span>\n<span class="kw">public function</span> <span class="fn">show</span>(<span class="cls">Post</span> <span class="var">$post</span>) { <span class="kw">return</span> <span class="var">$post</span>; }\n\n<span class="cls">Route</span>::<span class="fn">middleware</span>(<span class="str">"auth"</span>)->prefix(<span class="str">"admin"</span>)->group(<span class="kw">function</span> () {\n    <span class="cm">// routes محمية تحت /admin</span>\n});`,
+    tip: "استخدم named routes دايماً مع route(\"posts.show\", $post) بدل ما تكتب الـ URL يدوي — كده لو غيّرت الرابط مش هيتكسر حاجة.",
+    shortAnswer: "يربط URL + method بكود. يدعم {params}، named routes، groups، وRoute Model Binding للحقن التلقائي."
+  },
+  {
+    id: 14, level: 1, topic: "Controllers",
+    question: "ايه أنواع الـ Controllers وامتى تستخدم كل نوع؟",
+    explanation: "الـ Controller بيجمّع منطق التعامل مع الطلبات المرتبطة. فيه Resource Controllers (للـ CRUD)، Single Action Controllers (لإجراء واحد)، وAPI Controllers.",
+    answer: "Resource Controller بيوفّر 7 methods قياسية للـ CRUD (index/create/store/show/edit/update/destroy). Invokable Controller (__invoke) لإجراء واحد. والـ Controller المفروض يبقى نضيف ويفوّض المنطق لـ Services.",
+    example: `<span class="cm"># Resource controller</span>\nphp artisan make:controller PostController --resource\n<span class="cls">Route</span>::<span class="fn">resource</span>(<span class="str">"posts"</span>, <span class="cls">PostController</span>::<span class="kw">class</span>);\n\n<span class="cm">// Single Action Controller</span>\n<span class="kw">class</span> <span class="cls">PublishPost</span> {\n    <span class="kw">public function</span> <span class="fn">__invoke</span>(<span class="cls">Post</span> <span class="var">$post</span>) {\n        <span class="var">$post</span>-><span class="fn">publish</span>();\n        <span class="kw">return</span> <span class="fn">back</span>();\n    }\n}`,
+    tip: "خلّي الـ Controllers رفيعة (Thin Controllers): استقبل، فوّض لـ Service/Action، ورجّع response. متحطّش منطق business تقيل جواه.",
+    shortAnswer: "Resource (CRUD كامل)، Invokable (__invoke لإجراء واحد). خلّيه نضيف وفوّض المنطق لـ Services."
+  },
+  {
+    id: 15, level: 1, topic: "Eloquent ORM",
+    question: "ايه هو Eloquent وايه مميزاته على Query Builder؟",
+    explanation: "Eloquent هو الـ ORM بتاع Laravel — بيخلّي كل جدول في الـ DB يقابله Model (كلاس)، وكل صف يقابله object. ده بيخلّيك تتعامل مع البيانات ككائنات PHP بدل SQL خام.",
+    answer: "Eloquent بيوفّر relationships، casts، accessors/mutators، scopes، soft deletes، وevents — كلها بصياغة معبّرة. Query Builder أقرب للـ SQL وأخف، لكن Eloquent أوضح وأكتر إنتاجية.",
+    example: `<span class="cm">// Eloquent — معبّر وكائني</span>\n<span class="var">$posts</span> = <span class="cls">Post</span>::<span class="fn">where</span>(<span class="str">"published"</span>, <span class="kw">true</span>)\n    ->with(<span class="str">"author"</span>)\n    ->latest()\n    ->take(<span class="num">10</span>)\n    ->get();\n\n<span class="var">$post</span> = <span class="cls">Post</span>::<span class="fn">create</span>([<span class="str">"title"</span> => <span class="str">"مرحبا"</span>]);\n<span class="var">$post</span>-><span class="fn">update</span>([<span class="str">"title"</span> => <span class="str">"محدّث"</span>]);`,
+    tip: "للعمليات التقيلة جداً على ملايين الصفوف، Query Builder ممكن يكون أسرع لأنه بيتجنّب تكوين الـ objects (hydration).",
+    shortAnswer: "ORM بيمثّل الجداول كـ Models والصفوف كـ objects. مميزات: relationships، casts، scopes، soft deletes — أوضح من Query Builder."
+  },
+  {
+    id: 16, level: 1, topic: "Relationships",
+    question: "اشرح أنواع العلاقات في Eloquent.",
+    explanation: "العلاقات بتربط الـ Models ببعض زي ما الجداول مرتبطة بالـ foreign keys. Eloquent بيوفّر methods معبّرة لكل نوع علاقة فتقدر تجيب البيانات المرتبطة بسهولة.",
+    answer: "أهم الأنواع: hasOne, hasMany (واحد لكثير)، belongsTo (العكس)، belongsToMany (كثير لكثير عبر pivot)، وMorphMany/MorphTo (Polymorphic).",
+    example: `<span class="kw">class</span> <span class="cls">User</span> <span class="kw">extends</span> <span class="cls">Model</span> {\n    <span class="kw">public function</span> <span class="fn">posts</span>() { <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">hasMany</span>(<span class="cls">Post</span>::<span class="kw">class</span>); }\n    <span class="kw">public function</span> <span class="fn">roles</span>() { <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">belongsToMany</span>(<span class="cls">Role</span>::<span class="kw">class</span>); }\n}\n\n<span class="var">$user</span>->posts;          <span class="cm">// Collection من البوستات</span>\n<span class="var">$post</span>->user;            <span class="cm">// صاحب البوست (belongsTo)</span>`,
+    tip: "استخدم Polymorphic relations لما أكتر من موديل يشتركوا في نفس النوع من العلاقة (مثلاً comments على posts وvideos في نفس الجدول).",
+    shortAnswer: "hasOne/hasMany، belongsTo، belongsToMany (pivot)، وPolymorphic (morphMany/morphTo)."
+  },
+  {
+    id: 17, level: 1, topic: "Query Scopes",
+    question: "ايه هي الـ Scopes وامتى تستخدمها؟",
+    explanation: "الـ Scopes بتغلّف شروط استعلام بتتكرر كتير في method واحدة قابلة لإعادة الاستخدام، فبدل ما تكرر where في كل مكان، بتنادي scope بأسم واضح.",
+    answer: "Local Scopes (methods بتبدأ بـ scope) بتنادي عليها في الاستعلام. Global Scopes بتتطبّق تلقائياً على كل استعلامات الموديل (زي soft deletes).",
+    example: `<span class="kw">class</span> <span class="cls">Post</span> <span class="kw">extends</span> <span class="cls">Model</span> {\n    <span class="kw">public function</span> <span class="fn">scopePublished</span>(<span class="cls">Builder</span> <span class="var">$q</span>) {\n        <span class="kw">return</span> <span class="var">$q</span>-><span class="fn">where</span>(<span class="str">"status"</span>, <span class="str">"published"</span>);\n    }\n}\n\n<span class="cm">// الاستخدام — نظيف ومعبّر</span>\n<span class="cls">Post</span>::<span class="fn">published</span>()->latest()-><span class="fn">get</span>();`,
+    tip: "الـ Scopes بتخلّي الاستعلامات معبّرة وقابلة لإعادة الاستخدام (DRY) — بدل ->where(\"status\",\"published\") في 20 مكان.",
+    shortAnswer: "تغليف شروط استعلام متكررة. Local (scopeX تناديها صراحة) وGlobal (تتطبّق تلقائياً على كل الاستعلامات)."
+  },
+  {
+    id: 18, level: 1, topic: "Soft Deletes",
+    question: "ايه هو الـ Soft Delete وازاي بيشتغل؟",
+    explanation: "الـ Soft Delete بيخلّي الصف ميتمسحش فعلياً من الـ DB، لكن بيتحطّ له تاريخ في عمود deleted_at، فبيختفي من الاستعلامات العادية بس تقدر ترجّعه.",
+    answer: "تستخدم trait اسمه SoftDeletes + عمود deleted_at. الصفوف الممسوحة بتختفي تلقائياً، وتقدر ترجّعها بـ restore() أو تشوفها بـ withTrashed().",
+    example: `<span class="kw">use</span> <span class="cls">Illuminate\\Database\\Eloquent\\SoftDeletes</span>;\n<span class="kw">class</span> <span class="cls">Post</span> <span class="kw">extends</span> <span class="cls">Model</span> {\n    <span class="kw">use</span> <span class="cls">SoftDeletes</span>;\n}\n\n<span class="var">$post</span>-><span class="fn">delete</span>();              <span class="cm">// بيحط deleted_at بس</span>\n<span class="cls">Post</span>::<span class="fn">withTrashed</span>()-><span class="fn">get</span>();   <span class="cm">// يشمل الممسوح</span>\n<span class="var">$post</span>-><span class="fn">restore</span>();             <span class="cm">// استرجاع</span>\n<span class="var">$post</span>-><span class="fn">forceDelete</span>();         <span class="cm">// مسح نهائي</span>`,
+    tip: "متنساش تضيف $table->softDeletes() في الـ migration عشان يتعمل عمود deleted_at.",
+    shortAnswer: "مسح منطقي بعمود deleted_at بدل المسح الفعلي. trait SoftDeletes + withTrashed()/restore()/forceDelete()."
+  },
+  {
+    id: 19, level: 1, topic: "Mass Assignment",
+    question: "ايه هو Mass Assignment وليه $fillable مهم؟",
+    explanation: "الـ Mass Assignment معناه إنك تعمل create/update بـ array كامل مرة واحدة. ده مريح بس خطير: لو مرّرت input المستخدم مباشرة، ممكن حد يبعت حقل مش المفروض يعدّله (زي is_admin). عشان كده Laravel بيطلب تحدد الحقول المسموحة.",
+    answer: "تحدد $fillable (whitelist للحقول المسموح تعبئتها) أو $guarded (blacklist). لو حقل مش في $fillable، Laravel بيتجاهله ويحميك.",
+    example: `<span class="kw">class</span> <span class="cls">User</span> <span class="kw">extends</span> <span class="cls">Model</span> {\n    <span class="kw">protected</span> <span class="var">$fillable</span> = [<span class="str">"name"</span>, <span class="str">"email"</span>, <span class="str">"password"</span>];\n    <span class="cm">// is_admin مش هنا → محمي من الـ mass assignment</span>\n}\n\n<span class="cls">User</span>::<span class="fn">create</span>(<span class="var">$request</span>-><span class="fn">all</span>()); <span class="cm">// آمن — بياخد المسموح بس</span>`,
+    tip: "استخدم $request->validated() بدل $request->all() عشان تتأكد إن البيانات اتفلترت قبل ما توصل للموديل أصلاً.",
+    shortAnswer: "تعبئة array كامل دفعة واحدة. خطر أمني → تحدد $fillable (مسموح) أو $guarded (ممنوع) لحماية الحقول الحساسة."
+  },
+  {
+    id: 20, level: 1, topic: "Casts & Accessors",
+    question: "ايه الفرق بين Casts و Accessors/Mutators؟",
+    explanation: "الاتنين بيحوّلوا شكل البيانات بين الـ DB والكود. Casts بتحوّل النوع تلقائياً (نص لـ array/boolean/date). Accessors/Mutators بتديك تحكّم يدوي في القراءة (get) والكتابة (set).",
+    answer: "Casts (في method casts()) للتحويلات الجاهزة (array, boolean, datetime, encrypted, Enum). Accessor لتعديل القيمة وقت القراءة، Mutator لتعديلها وقت الكتابة.",
+    example: `<span class="cm">// Casts (Laravel 11+ كـ method)</span>\n<span class="kw">protected function</span> <span class="fn">casts</span>(): <span class="cls">array</span> {\n    <span class="kw">return</span> [<span class="str">"is_admin"</span> => <span class="str">"boolean"</span>, <span class="str">"options"</span> => <span class="str">"array"</span>];\n}\n\n<span class="cm">// Accessor + Mutator (صياغة جديدة)</span>\n<span class="kw">protected function</span> <span class="fn">name</span>(): <span class="cls">Attribute</span> {\n    <span class="kw">return</span> <span class="cls">Attribute</span>::<span class="fn">make</span>(\n        get: <span class="kw">fn</span>(<span class="var">$v</span>) => <span class="fn">ucfirst</span>(<span class="var">$v</span>),\n        set: <span class="kw">fn</span>(<span class="var">$v</span>) => <span class="fn">strtolower</span>(<span class="var">$v</span>),\n    );\n}`,
+    tip: "استخدم Casts للتحويلات القياسية، وAccessors للمنطق المخصّص زي دمج first_name + last_name في full_name.",
+    shortAnswer: "Casts = تحويل نوع تلقائي (array/bool/date/Enum). Accessor/Mutator = تحكّم يدوي في القراءة/الكتابة."
+  },
+  {
+    id: 21, level: 1, topic: "Collections",
+    question: "ايه هي الـ Collections وليه أفضل من الـ arrays؟",
+    explanation: "الـ Collection هي wrapper حوالين الـ array بيديك عشرات الـ methods المعبّرة (map, filter, reduce, groupBy...) بصياغة chainable. Eloquent بيرجّع Collections تلقائياً.",
+    answer: "بتوفّر API سلس للتعامل مع البيانات بدل لوبات foreach معقّدة. الـ methods immutable (بترجّع collection جديدة)، وفيه LazyCollection للبيانات الضخمة.",
+    example: `<span class="var">$names</span> = <span class="cls">User</span>::<span class="fn">all</span>()\n    ->filter(<span class="kw">fn</span>(<span class="var">$u</span>) => <span class="var">$u</span>->active)\n    ->map(<span class="kw">fn</span>(<span class="var">$u</span>) => <span class="var">$u</span>->name)\n    ->sort()\n    ->values();\n\n<span class="cm">// groupBy + sum</span>\n<span class="var">$total</span> = <span class="var">$orders</span>->groupBy(<span class="str">"status"</span>)->map-><span class="fn">sum</span>(<span class="str">"amount"</span>);`,
+    tip: "للبيانات الضخمة جداً استخدم LazyCollection (cursor()) بدل get() عشان متحمّلش كل حاجة في الذاكرة مرة واحدة.",
+    shortAnswer: "Wrapper حوالين array بـ methods معبّرة chainable (map/filter/reduce). Eloquent بيرجّعها تلقائياً."
+  },
+  {
+    id: 22, level: 1, topic: "Factories & Seeders",
+    question: "ايه الفرق بين Factories و Seeders؟",
+    explanation: "الاتنين بيملوا الـ DB ببيانات وهمية، بس بأدوار مختلفة. Factory بتعرّف \"شكل\" بيانات وهمية لموديل واحد. Seeder بينظّم عملية ملء الـ DB ويستدعي الـ factories.",
+    answer: "Factory = قالب لتوليد instances وهمية (باستخدام Faker). Seeder = كلاس بيشغّل الـ factories ويملأ الـ DB. بتشغّلهم بـ php artisan db:seed.",
+    example: `<span class="cm">// Factory</span>\n<span class="kw">public function</span> <span class="fn">definition</span>(): <span class="cls">array</span> {\n    <span class="kw">return</span> [\n        <span class="str">"title"</span> => fake()-><span class="fn">sentence</span>(),\n        <span class="str">"body"</span>  => fake()-><span class="fn">paragraph</span>(),\n    ];\n}\n\n<span class="cm">// Seeder</span>\n<span class="kw">public function</span> <span class="fn">run</span>(): <span class="kw">void</span> {\n    <span class="cls">Post</span>::<span class="fn">factory</span>(<span class="num">50</span>)->create();\n}\n\n<span class="cm">// مع علاقات</span>\n<span class="cls">User</span>::<span class="fn">factory</span>()->has(<span class="cls">Post</span>::<span class="fn">factory</span>(<span class="num">3</span>))->create();`,
+    tip: "الـ Factories أساسية في الـ Testing — بتستخدمها عشان تجهّز بيانات الاختبار بسرعة بدل ما تكتبها يدوي.",
+    shortAnswer: "Factory = قالب توليد بيانات وهمية (Faker). Seeder = ينظّم ملء الـ DB ويستدعي الـ factories."
+  },
+  {
+    id: 23, level: 2, topic: "REST API",
+    question: "ايه هي مبادئ الـ REST API الأساسية؟",
+    explanation: "REST نمط معماري لتصميم الـ APIs بيعتمد على الـ HTTP methods والـ resources. الفكرة إن كل حاجة \"مورد\" ليه URL، وبتتعامل معاه بأفعال HTTP قياسية مع status codes واضحة.",
+    answer: "المبادئ: Resources بـ URLs (nouns مش verbs)، استخدام صحيح للـ HTTP methods (GET/POST/PUT/PATCH/DELETE)، Stateless، وStatus codes معبّرة (200, 201, 404, 422...).",
+    example: `<span class="cm">// تصميم REST سليم</span>\nGET    /api/posts        <span class="cm">// قائمة</span>\nPOST   /api/posts        <span class="cm">// إنشاء → 201</span>\nGET    /api/posts/5      <span class="cm">// عنصر واحد</span>\nPUT    /api/posts/5      <span class="cm">// تحديث كامل</span>\nPATCH  /api/posts/5      <span class="cm">// تحديث جزئي</span>\nDELETE /api/posts/5      <span class="cm">// حذف → 204</span>`,
+    tip: "استخدم أسماء (nouns) جمع للـ resources (/posts مش /getPosts)، والأفعال تيجي من الـ HTTP method نفسه.",
+    shortAnswer: "Resources بـ URLs، HTTP methods صح، Stateless، Status codes معبّرة. أسماء جمع مش أفعال."
+  },
+  {
+    id: 24, level: 2, topic: "API Resources",
+    question: "ليه تستخدم API Resources بدل ما ترجّع الموديل مباشرة؟",
+    explanation: "لو رجّعت الموديل مباشرة كـ JSON، بتكشف كل الأعمدة (حتى الحساسة) وبتربط شكل الـ API بهيكل الـ DB. API Resources طبقة تحويل (transformation) بتتحكّم في الشكل النهائي للـ JSON.",
+    answer: "API Resource بيحوّل الموديل لـ JSON بشكل متحكّم فيه — تختار الحقول، تعيد تسميتها، تضيف حقول محسوبة، وتدمج علاقات، من غير ما تكشف الـ DB.",
+    example: `<span class="kw">class</span> <span class="cls">PostResource</span> <span class="kw">extends</span> <span class="cls">JsonResource</span> {\n    <span class="kw">public function</span> <span class="fn">toArray</span>(<span class="var">$request</span>): <span class="cls">array</span> {\n        <span class="kw">return</span> [\n            <span class="str">"id"</span>     => <span class="var">$this</span>->id,\n            <span class="str">"title"</span>  => <span class="var">$this</span>->title,\n            <span class="str">"author"</span> => <span class="kw">new</span> <span class="cls">UserResource</span>(<span class="var">$this</span>->whenLoaded(<span class="str">"author"</span>)),\n        ];\n    }\n}\n\n<span class="kw">return</span> <span class="cls">PostResource</span>::<span class="fn">collection</span>(<span class="var">$posts</span>);`,
+    tip: "استخدم whenLoaded() عشان متضمّنش علاقة إلا لو اتعملها eager load — ده بيمنع مشاكل N+1 في الـ API.",
+    shortAnswer: "طبقة تحويل للـ JSON: تتحكّم في الحقول وتخفي الحساس وتفصل شكل الـ API عن الـ DB."
+  },
+  {
+    id: 25, level: 2, topic: "Authentication vs Authorization",
+    question: "ايه الفرق بين Authentication و Authorization؟",
+    explanation: "الاتنين بيتلخبطوا كتير. Authentication = إثبات الهوية (مين انت؟). Authorization = التحقّق من الصلاحية (هل مسموح لك تعمل ده؟). الأول بيحصل قبل التاني.",
+    answer: "Authentication = تسجيل الدخول وإثبات الهوية. Authorization = بعد ما عرفنا مين انت، نتأكد إن عندك صلاحية للإجراء. Laravel بيعمل Authorization عبر Gates وPolicies.",
+    example: `<span class="cm">// Authorization عبر Policy</span>\n<span class="kw">class</span> <span class="cls">PostPolicy</span> {\n    <span class="kw">public function</span> <span class="fn">update</span>(<span class="cls">User</span> <span class="var">$user</span>, <span class="cls">Post</span> <span class="var">$post</span>): <span class="kw">bool</span> {\n        <span class="kw">return</span> <span class="var">$user</span>->id === <span class="var">$post</span>->user_id;\n    }\n}\n\n<span class="cm">// في الـ Controller</span>\n<span class="var">$this</span>-><span class="fn">authorize</span>(<span class="str">"update"</span>, <span class="var">$post</span>); <span class="cm">// 403 لو مش مسموح</span>`,
+    tip: "استخدم Policies للصلاحيات المرتبطة بموديل معيّن (هل أقدر أعدّل البوست ده؟)، وGates للصلاحيات العامة (هل أنا admin؟).",
+    shortAnswer: "Authentication = مين انت (تسجيل دخول). Authorization = مسموح تعمل ايه (Gates/Policies). الأول قبل التاني."
+  },
+  {
+    id: 26, level: 2, topic: "Sanctum vs Passport vs JWT",
+    question: "ايه الفرق بين Sanctum و Passport و JWT وامتى تستخدم كل واحد؟",
+    explanation: "كلهم بيأمّنوا الـ APIs بـ tokens، بس بمستويات تعقيد مختلفة. اختيار الغلط بيعقّد المشروع من غير داعي.",
+    answer: "Sanctum: خفيف ومثالي للـ SPAs والموبايل والـ APIs البسيطة (token-based). Passport: تطبيق OAuth2 كامل لما تحتاج تدّي طرف تالت صلاحيات. JWT: tokens موقّعة stateless، مفيدة للـ microservices.",
+    example: `<span class="cm">// Sanctum — الأبسط والأشيع</span>\n<span class="var">$token</span> = <span class="var">$user</span>-><span class="fn">createToken</span>(<span class="str">"mobile-app"</span>)->plainTextToken;\n\n<span class="cm">// حماية الـ route</span>\n<span class="cls">Route</span>::<span class="fn">middleware</span>(<span class="str">"auth:sanctum"</span>)->get(<span class="str">"/user"</span>, <span class="kw">fn</span>(<span class="cls">Request</span> <span class="var">$r</span>) => <span class="var">$r</span>-><span class="fn">user</span>());`,
+    tip: "ابدأ دايماً بـ Sanctum — بيغطّي 90% من الحالات. متروحش لـ Passport إلا لو فعلاً محتاج OAuth2 كامل (مثلاً تطبيقات خارجية بتطلب صلاحيات من مستخدمينك).",
+    shortAnswer: "Sanctum (خفيف للـ SPA/موبايل)، Passport (OAuth2 كامل)، JWT (stateless للـ microservices). ابدأ بـ Sanctum."
+  },
+  {
+    id: 27, level: 2, topic: "Events & Listeners",
+    question: "ازاي بيشتغل نظام الـ Events & Listeners؟",
+    explanation: "الـ Events بتخلّيك تفصل الكود: جزء بيقول \"حصل كذا\" (Event)، وأجزاء تانية بترد على ده (Listeners) من غير ما الجزء الأصلي يعرف بيهم. ده بيقلّل الترابط ويسهّل التوسّع.",
+    answer: "بتعرّف Event (كلاس بيحمل بيانات)، وListeners (كلاسات بترد عليه). لما تعمل dispatch للـ Event، كل الـ Listeners المسجّلة بتشتغل — ويفضل async عبر ShouldQueue.",
+    example: `<span class="cm">// إطلاق الحدث</span>\n<span class="cls">OrderPlaced</span>::<span class="fn">dispatch</span>(<span class="var">$order</span>);\n\n<span class="cm">// Listener (async عبر Queue)</span>\n<span class="kw">class</span> <span class="cls">SendOrderEmail</span> <span class="kw">implements</span> <span class="cls">ShouldQueue</span> {\n    <span class="kw">public function</span> <span class="fn">handle</span>(<span class="cls">OrderPlaced</span> <span class="var">$event</span>): <span class="kw">void</span> {\n        <span class="cls">Mail</span>::<span class="fn">to</span>(<span class="var">$event</span>->order->user)->send(<span class="kw">new</span> <span class="cls">OrderConfirmation</span>());\n    }\n}`,
+    tip: "في Laravel 11+ الـ listeners بتتكتشف تلقائياً (auto-discovery) من الـ type-hint بتاع الـ Event في method handle — مش محتاج تسجّلها يدوي.",
+    shortAnswer: "Event بيقول حصل كذا، Listeners بترد. dispatch يشغّل كل listener (يفضل async بـ ShouldQueue). يقلّل الترابط."
+  },
+  {
+    id: 28, level: 2, topic: "Queues & Jobs",
+    question: "ايه هي الـ Queues وليه مهمة؟",
+    explanation: "الـ Queue بتأجّل العمليات التقيلة (إرسال إيميل، معالجة فيديو، تقارير) عشان تتنفّذ في الخلفية بدل ما تخلّي المستخدم يستنى. ده بيخلّي الـ response أسرع بكتير.",
+    answer: "بتعمل Job (كلاس implements ShouldQueue)، تعمله dispatch، وWorker بياخده من الـ queue وينفّذه في الخلفية. الـ driver (redis/database/sqs) بيتحدد في .env.",
+    example: `<span class="cm">// Job</span>\n<span class="kw">class</span> <span class="cls">ProcessVideo</span> <span class="kw">implements</span> <span class="cls">ShouldQueue</span> {\n    <span class="kw">public function</span> <span class="fn">__construct</span>(<span class="kw">public</span> <span class="cls">Video</span> <span class="var">$video</span>) {}\n    <span class="kw">public function</span> <span class="fn">handle</span>(): <span class="kw">void</span> {\n        <span class="cm">// معالجة تقيلة في الخلفية</span>\n    }\n}\n\n<span class="cls">ProcessVideo</span>::<span class="fn">dispatch</span>(<span class="var">$video</span>);  <span class="cm">// الـ response بيرجع فوراً</span>\n<span class="cm"># التشغيل: php artisan queue:work</span>`,
+    tip: "في الإنتاج لازم تشغّل الـ workers عبر Supervisor (أو Horizon مع Redis) عشان يفضلوا شغّالين ويعيدوا التشغيل تلقائياً.",
+    shortAnswer: "تأجيل العمليات التقيلة للخلفية. Job implements ShouldQueue → dispatch → Worker ينفّذه. response أسرع."
+  },
+  {
+    id: 29, level: 2, topic: "Service Container & DI",
+    question: "ايه هو الـ Service Container و Dependency Injection؟",
+    explanation: "الـ Service Container هو قلب Laravel — صندوق بيعرف ازاي يبني الكلاسات ويحقن اعتماداتها (dependencies) تلقائياً. Dependency Injection معناها إن الكلاس بياخد اعتماداته من بره بدل ما يبنيها بنفسه.",
+    answer: "الـ Container بيحل الـ dependencies تلقائياً عبر Type-hinting في الـ constructor. ده بيخلّي الكود مرن وقابل للاختبار. تقدر تربط interface بـ implementation عبر bind.",
+    example: `<span class="cm">// تربط interface بتطبيق في Service Provider</span>\n<span class="var">$this</span>->app-><span class="fn">bind</span>(<span class="cls">PaymentGateway</span>::<span class="kw">class</span>, <span class="cls">StripeGateway</span>::<span class="kw">class</span>);\n\n<span class="cm">// Laravel بيحقن StripeGateway تلقائياً</span>\n<span class="kw">class</span> <span class="cls">OrderController</span> {\n    <span class="kw">public function</span> <span class="fn">__construct</span>(\n        <span class="kw">private</span> <span class="cls">PaymentGateway</span> <span class="var">$gateway</span>,\n    ) {}\n}`,
+    tip: "اعتمد على Interfaces بدل الكلاسات الملموسة في الـ type-hints — كده تقدر تبدّل التطبيق (Stripe بـ Paypal) أو تعمل mock في الاختبارات بسهولة.",
+    shortAnswer: "الـ Container بيبني الكلاسات ويحقن dependencies تلقائياً عبر type-hinting. DI = ياخد اعتماداته من بره (مرونة + قابلية اختبار)."
+  },
+  {
+    id: 30, level: 2, topic: "SOLID Principles",
+    question: "اشرح مبادئ SOLID الخمسة.",
+    explanation: "SOLID خمس مبادئ لتصميم كود نظيف قابل للصيانة والتوسّع. بيقلّلوا الترابط ويزوّدوا المرونة.",
+    answer: "S: Single Responsibility (كلاس مسؤولية واحدة). O: Open/Closed (مفتوح للتوسّع مقفول للتعديل). L: Liskov Substitution (الكلاس الفرعي يقدر يحلّ محل الأساسي من غير ما يكسر السلوك). I: Interface Segregation (interfaces صغيرة متخصّصة). D: Dependency Inversion (اعتمد على abstractions مش تطبيقات).",
+    example: `<span class="cm">// Dependency Inversion — اعتمد على interface</span>\n<span class="kw">interface</span> <span class="cls">Notifier</span> { <span class="kw">public function</span> <span class="fn">send</span>(<span class="kw">string</span> <span class="var">$msg</span>); }\n\n<span class="kw">class</span> <span class="cls">OrderService</span> {\n    <span class="kw">public function</span> <span class="fn">__construct</span>(<span class="kw">private</span> <span class="cls">Notifier</span> <span class="var">$notifier</span>) {}\n    <span class="cm">// مش مرتبط بـ Email أو SMS تحديداً</span>\n}`,
+    tip: "Liskov غالباً بيتشرح غلط: المعنى إن أي subclass لازم يشتغل صح في أي مكان بيستخدم الـ parent، من غير ما يغيّر التوقّعات (متكسرش العقد).",
+    shortAnswer: "Single Responsibility، Open/Closed، Liskov Substitution، Interface Segregation، Dependency Inversion."
+  },
+  {
+    id: 31, level: 2, topic: "Service & Repository Layer",
+    question: "ايه هو الـ Service Layer و Repository Pattern؟",
+    explanation: "دول أنماط لتنظيم الكود في المشاريع الكبيرة. Service Layer بيجمّع منطق الـ business في مكان واحد بعيد عن الـ Controller. Repository بيغلّف منطق الوصول للبيانات بعيد عن الـ Service.",
+    answer: "Service Layer = كلاسات فيها منطق الـ business (الـ Controller بينادي عليها). Repository = طبقة وسيطة بينك وبين الـ DB بتخفي تفاصيل Eloquent. مفيدة للمشاريع الكبيرة بس ممكن تكون زيادة للصغيرة.",
+    example: `<span class="kw">class</span> <span class="cls">OrderService</span> {\n    <span class="kw">public function</span> <span class="fn">__construct</span>(<span class="kw">private</span> <span class="cls">OrderRepository</span> <span class="var">$orders</span>) {}\n\n    <span class="kw">public function</span> <span class="fn">place</span>(<span class="cls">array</span> <span class="var">$data</span>): <span class="cls">Order</span> {\n        <span class="kw">return</span> <span class="cls">DB</span>::<span class="fn">transaction</span>(<span class="kw">fn</span>() => <span class="var">$this</span>->orders-><span class="fn">create</span>(<span class="var">$data</span>));\n    }\n}\n\n<span class="cm">// الـ Controller بقى رفيع</span>\n<span class="var">$order</span> = <span class="var">$this</span>->orderService-><span class="fn">place</span>(<span class="var">$request</span>-><span class="fn">validated</span>());`,
+    tip: "متبالغش في الـ Repository Pattern مع Eloquent — Eloquent نفسه repository. استخدمه بس لو فعلاً محتاج تبدّل مصدر البيانات أو تعقّد الاستعلامات كبير.",
+    shortAnswer: "Service Layer = منطق الـ business منفصل عن الـ Controller. Repository = تغليف الوصول للبيانات. مفيد للمشاريع الكبيرة."
+  },
+  {
+    id: 32, level: 2, topic: "N+1 & Eager Loading",
+    question: "ايه هي مشكلة N+1 وازاي تحلّها؟",
+    explanation: "مشكلة N+1 من أشهر مشاكل الأداء. بتحصل لما تجيب N صف، وبعدين تعمل استعلام إضافي لكل صف عشان تجيب علاقته — فيبقى عندك N+1 استعلام بدل 2. ده بيبطّأ التطبيق جداً.",
+    answer: "الحل هو Eager Loading بـ with() اللي بيجيب العلاقات في استعلامين بس بدل N+1. تقدر تكتشف المشكلة بـ Laravel Debugbar أو preventLazyLoading.",
+    example: `<span class="cm">// ❌ مشكلة N+1 — استعلام لكل بوست</span>\n<span class="var">$posts</span> = <span class="cls">Post</span>::<span class="fn">all</span>();\n<span class="kw">foreach</span> (<span class="var">$posts</span> <span class="kw">as</span> <span class="var">$post</span>) {\n    <span class="fn">echo</span> <span class="var">$post</span>->author->name; <span class="cm">// استعلام إضافي كل مرة</span>\n}\n\n<span class="cm">// ✅ Eager Loading — استعلامين بس</span>\n<span class="var">$posts</span> = <span class="cls">Post</span>::<span class="fn">with</span>(<span class="str">"author"</span>)-><span class="fn">get</span>();`,
+    tip: "فعّل Model::preventLazyLoading() في بيئة التطوير عشان Laravel يرمي exception لو حصل lazy loading بالغلط — بيكشف الـ N+1 بدري.",
+    shortAnswer: "N+1 = استعلام إضافي لكل صف عند الوصول لعلاقته. الحل: Eager Loading بـ with() (استعلامين بدل N+1)."
+  },
+  {
+    id: 33, level: 2, topic: "Caching Strategies",
+    question: "ايه هي استراتيجيات الـ Caching المختلفة؟",
+    explanation: "مش أي حاجة تتـcache بنفس الطريقة. فيه استراتيجيات مختلفة حسب طبيعة البيانات وكتر تغيّرها، والأهم هو إزاي تُبطل (invalidate) الكاش لما البيانات تتغيّر.",
+    answer: "أشهرها: Cache-Aside (remember)، Write-Through (تحدّث الكاش مع الـ DB)، وTime-based (TTL). الأصعب دايماً هو الـ invalidation — استخدم Cache Tags أو events لتحديث الكاش وقت تغيّر البيانات.",
+    example: `<span class="cm">// Cache-Aside مع إبطال عند التحديث</span>\n<span class="var">$post</span> = <span class="cls">Cache</span>::<span class="fn">remember</span>(<span class="str">"post.{$id}"</span>, <span class="num">3600</span>, <span class="kw">fn</span>() => <span class="cls">Post</span>::<span class="fn">find</span>(<span class="var">$id</span>));\n\n<span class="cm">// إبطال الكاش عند التعديل (في Observer أو event)</span>\n<span class="kw">public function</span> <span class="fn">updated</span>(<span class="cls">Post</span> <span class="var">$post</span>): <span class="kw">void</span> {\n    <span class="cls">Cache</span>::<span class="fn">forget</span>(<span class="str">"post.{$post->id}"</span>);\n}`,
+    tip: "\"There are only two hard things in CS: cache invalidation and naming things.\" خطّط من البداية ازاي هتبطل الكاش، مش بس ازاي هتخزّنه.",
+    shortAnswer: "Cache-Aside، Write-Through، TTL. الأصعب هو الـ invalidation — استخدم Tags أو events للإبطال عند تغيّر البيانات."
+  },
+  {
+    id: 34, level: 2, topic: "File Storage",
+    question: "ازاي بتتعامل مع رفع وتخزين الملفات؟",
+    explanation: "Laravel بيوفّر طبقة تجريد (Storage) فوق filesystem بتخلّيك تتعامل مع الملفات بنفس الكود سواء مخزّنة محلياً أو على S3. بتعرّف الـ disks في config/filesystems.php.",
+    answer: "تستخدم Storage facade مع disks (local, public, s3). لرفع ملف المستخدم بتستخدم store()، وللوصول العام بتعمل symbolic link بـ storage:link.",
+    example: `<span class="cm">// رفع ملف وتخزينه على disk معيّن</span>\n<span class="var">$path</span> = <span class="var">$request</span>-><span class="fn">file</span>(<span class="str">"avatar"</span>)->store(<span class="str">"avatars"</span>, <span class="str">"public"</span>);\n\n<span class="cm">// رابط عام للملف</span>\n<span class="var">$url</span> = <span class="cls">Storage</span>::<span class="fn">disk</span>(<span class="str">"public"</span>)->url(<span class="var">$path</span>);\n\n<span class="cm">// حذف</span>\n<span class="cls">Storage</span>::<span class="fn">disk</span>(<span class="str">"public"</span>)->delete(<span class="var">$path</span>);\n<span class="cm"># php artisan storage:link</span>`,
+    tip: "للملفات الخاصة على S3 استخدم temporaryUrl() عشان تدي رابط مؤقّت ينتهي بعد مدة بدل ما تخلّيه عام للأبد.",
+    shortAnswer: "Storage facade فوق disks (local/public/s3) بكود موحّد. store() للرفع، storage:link للوصول العام."
+  },
+  {
+    id: 35, level: 2, topic: "Error Handling",
+    question: "ازاي بيشتغل الـ Exception Handling في Laravel؟",
+    explanation: "Laravel بيمسك كل الـ exceptions في مكان مركزي ويحوّلها لـ responses مناسبة (HTML للويب، JSON للـ API). تقدر تخصّص التعامل مع أنواع معيّنة وتعمل exceptions خاصة بيك.",
+    answer: "في Laravel 11+ بتخصّص التعامل مع الـ exceptions في bootstrap/app.php جوا withExceptions. بتعمل Custom Exceptions لأخطاء الـ business، وLaravel بيردّ تلقائياً بـ JSON للـ API requests.",
+    example: `<span class="cm">// Custom Exception</span>\n<span class="kw">class</span> <span class="cls">InsufficientBalanceException</span> <span class="kw">extends</span> <span class="cls">Exception</span> {\n    <span class="kw">public function</span> <span class="fn">render</span>(<span class="var">$request</span>) {\n        <span class="kw">return</span> <span class="fn">response</span>()->json([<span class="str">"error"</span> => <span class="str">"الرصيد غير كافي"</span>], <span class="num">422</span>);\n    }\n}\n\n<span class="cm">// bootstrap/app.php (Laravel 11+)</span>\n-><span class="fn">withExceptions</span>(<span class="kw">function</span> (<span class="cls">Exceptions</span> <span class="var">$e</span>) {\n    <span class="var">$e</span>-><span class="fn">report</span>(<span class="kw">fn</span>(<span class="cls">PaymentException</span> <span class="var">$ex</span>) => <span class="cls">Log</span>::<span class="fn">critical</span>(<span class="var">$ex</span>-><span class="fn">getMessage</span>()));\n})`,
+    tip: "اعمل Custom Exceptions معبّرة لأخطاء الـ business (InsufficientBalanceException) بدل ما ترمي Exception عامة — بيخلّي الكود أوضح والأخطاء أسهل في التتبّع.",
+    shortAnswer: "معالجة مركزية للـ exceptions (في bootstrap/app.php بـ Laravel 11+). Custom Exceptions لأخطاء الـ business + رد JSON تلقائي للـ API."
+  },
+  {
+    id: 36, level: 2, topic: "Observer Pattern",
+    question: "ايه هو الـ Model Observer وامتى تستخدمه؟",
+    explanation: "الـ Observer بيسمع لـ lifecycle events بتاعة الموديل (creating, created, updating, deleted...) وينفّذ كود تلقائياً. بيجمّع كل الـ hooks في مكان واحد بدل ما تبعتر في الـ Model.",
+    answer: "كلاس فيه methods بأسماء الـ events (created, updated, deleted). مثالي للمهام التلقائية زي توليد slug، إرسال إشعار، أو إبطال cache عند التغيير.",
+    example: `<span class="kw">class</span> <span class="cls">PostObserver</span> {\n    <span class="kw">public function</span> <span class="fn">creating</span>(<span class="cls">Post</span> <span class="var">$post</span>): <span class="kw">void</span> {\n        <span class="var">$post</span>->slug = <span class="cls">Str</span>::<span class="fn">slug</span>(<span class="var">$post</span>->title);\n    }\n    <span class="kw">public function</span> <span class="fn">deleted</span>(<span class="cls">Post</span> <span class="var">$post</span>): <span class="kw">void</span> {\n        <span class="cls">Cache</span>::<span class="fn">forget</span>(<span class="str">"post.{$post->id}"</span>);\n    }\n}\n\n<span class="cm">// التسجيل (في 11+ عبر attribute على الـ Model)</span>\n#[<span class="cls">ObservedBy</span>(<span class="cls">PostObserver</span>::<span class="kw">class</span>)]`,
+    tip: "احذر: الـ Observers ما بتشتغلش مع العمليات الجماعية (Post::where(...)->update()) لأنها بتعمل على مستوى الـ query مش الـ model instances.",
+    shortAnswer: "بيسمع لـ lifecycle events بتاعة الموديل (created/updated/deleted) وينفّذ كود تلقائي. مثالي لـ slugs/cache/إشعارات."
+  },
+  {
+    id: 37, level: 2, topic: "Design Patterns",
+    question: "ايه أشهر Design Patterns المستخدمة في Laravel؟",
+    explanation: "Laravel نفسه مبني على design patterns كتيرة. فهمها بيساعدك تكتب كود أنظف وتفهم الفريمورك أعمق.",
+    answer: "أشهرها في Laravel: Facade (واجهة static للخدمات)، Singleton (نسخة واحدة في الـ container)، Factory (توليد objects)، Strategy (تبديل السلوك)، Observer، وBuilder (Query Builder).",
+    example: `<span class="cm">// Strategy Pattern — تبديل طريقة الدفع ديناميكياً</span>\n<span class="kw">interface</span> <span class="cls">PaymentStrategy</span> { <span class="kw">public function</span> <span class="fn">pay</span>(<span class="kw">int</span> <span class="var">$amount</span>); }\n\n<span class="kw">class</span> <span class="cls">PaymentContext</span> {\n    <span class="kw">public function</span> <span class="fn">__construct</span>(<span class="kw">private</span> <span class="cls">PaymentStrategy</span> <span class="var">$strategy</span>) {}\n    <span class="kw">public function</span> <span class="fn">checkout</span>(<span class="kw">int</span> <span class="var">$amount</span>) {\n        <span class="kw">return</span> <span class="var">$this</span>->strategy-><span class="fn">pay</span>(<span class="var">$amount</span>);\n    }\n}\n<span class="cm">// تبعت أي تطبيق: StripeStrategy أو PaypalStrategy</span>`,
+    tip: "متستخدمش patterns عشان بس تبان شاطر (over-engineering). استخدمها لما تحل مشكلة حقيقية في الكود.",
+    shortAnswer: "Facade، Singleton، Factory، Strategy، Observer، Builder. Laravel نفسه مبني عليها."
+  },
+  {
+    id: 38, level: 2, topic: "Testing (PHPUnit & Pest)",
+    question: "ازاي بتكتب Tests في Laravel؟",
+    explanation: "الـ Testing بيتأكد إن الكود شغّال صح وبيفضل شغّال بعد التعديلات. فيه Unit Tests (لجزء معزول) وFeature Tests (للـ endpoints كاملة). Laravel بيدعم PHPUnit وPest (صياغة أحدث وأبسط).",
+    answer: "بتستخدم helpers زي get/post للـ requests، وassertions زي assertStatus/assertJson. RefreshDatabase trait بيرجّع الـ DB لحالتها بين الاختبارات.",
+    example: `<span class="cm">// Pest — صياغة بسيطة</span>\n<span class="fn">it</span>(<span class="str">"creates a post"</span>, <span class="kw">function</span> () {\n    <span class="var">$user</span> = <span class="cls">User</span>::<span class="fn">factory</span>()->create();\n\n    <span class="fn">actingAs</span>(<span class="var">$user</span>)\n        ->post(<span class="str">"/posts"</span>, [<span class="str">"title"</span> => <span class="str">"Hello"</span>])\n        ->assertStatus(<span class="num">201</span>);\n\n    <span class="fn">expect</span>(<span class="cls">Post</span>::<span class="fn">count</span>())->toBe(<span class="num">1</span>);\n});`,
+    tip: "استخدم RefreshDatabase مع SQLite in-memory في الاختبارات عشان تبقى سريعة جداً ومعزولة عن بعض.",
+    shortAnswer: "Unit (جزء معزول) + Feature (endpoints). PHPUnit/Pest مع helpers (get/post) وassertions وRefreshDatabase."
+  },
+  {
+    id: 39, level: 2, topic: "Testing (Mocking)",
+    question: "ايه هو الـ Mocking وامتى تستخدمه؟",
+    explanation: "الـ Mocking بيخلّيك تستبدل اعتماد حقيقي (زي API خارجي أو خدمة دفع) بنسخة وهمية في الاختبارات، عشان تختبر كودك لوحده من غير ما تعتمد على خدمات خارجية بطيئة أو مكلّفة.",
+    answer: "تستخدم Mockery أو fakes الجاهزة في Laravel (Mail::fake, Queue::fake, Http::fake, Storage::fake) لتزييف الـ dependencies والتأكد إن الكود ناداها صح.",
+    example: `<span class="cm">// Laravel fakes — أسهل من Mockery</span>\n<span class="cls">Mail</span>::<span class="fn">fake</span>();\n\n<span class="var">$this</span>->post(<span class="str">"/register"</span>, <span class="var">$data</span>);\n\n<span class="cls">Mail</span>::<span class="fn">assertSent</span>(<span class="cls">WelcomeEmail</span>::<span class="kw">class</span>);\n\n<span class="cm">// Http fake — للـ APIs الخارجية</span>\n<span class="cls">Http</span>::<span class="fn">fake</span>([<span class="str">"api.stripe.com/*"</span> => <span class="cls">Http</span>::<span class="fn">response</span>([<span class="str">"id"</span> => <span class="str">"ch_123"</span>], <span class="num">200</span>)]);`,
+    tip: "فضّل Laravel fakes (Mail::fake, Http::fake) على Mockery اليدوي — أبسط، أوضح، وبتديك assertions جاهزة.",
+    shortAnswer: "استبدال اعتماد حقيقي بنسخة وهمية في الاختبار. استخدم Mockery أو fakes (Mail/Queue/Http/Storage::fake)."
+  },
+  {
+    id: 40, level: 2, topic: "Broadcasting & WebSockets",
+    question: "ازاي بتعمل Real-time updates في Laravel؟",
+    explanation: "الـ Broadcasting بيبعت الـ Events بتاعتك على قناة WebSocket عشان الـ frontend يستقبلها لحظياً من غير polling. بتعمل الـ Event implements ShouldBroadcast، وبيتبعت لـ server زي Reverb (الرسمي من Laravel 11) أو Pusher. الـ frontend بيستقبل بـ Laravel Echo.",
+    answer: "تعمل Event بـ ShouldBroadcast، تحدد القناة (Public/Private/Presence)، تشغّل Reverb كـ WebSocket server، وتستقبل في الـ JS بـ Echo. القنوات الخاصة بتتأمّن من routes/channels.php.",
+    example: `<span class="cm">// 1) الـ Event</span>\n<span class="kw">class</span> <span class="cls">OrderShipped</span> <span class="kw">implements</span> <span class="cls">ShouldBroadcast</span> {\n    <span class="kw">public function</span> <span class="fn">__construct</span>(<span class="kw">public</span> <span class="cls">Order</span> <span class="var">$order</span>) {}\n    <span class="kw">public function</span> <span class="fn">broadcastOn</span>(): <span class="cls">array</span> {\n        <span class="kw">return</span> [<span class="kw">new</span> <span class="cls">PrivateChannel</span>(<span class="str">"orders."</span> . <span class="var">$this</span>->order->user_id)];\n    }\n}\n\n<span class="cm">// 2) الـ frontend بـ Echo</span>\n<span class="cls">Echo</span>.<span class="fn">private</span>(<span class="str">\`orders.\${userId}\`</span>).<span class="fn">listen</span>(<span class="str">"OrderShipped"</span>, (e) => <span class="fn">console</span>.log(e.order));`,
+    tip: "من Laravel 11 استخدم Reverb بدل Pusher — مجاني، Self-hosted، وبيتثبّت بـ php artisan install:broadcasting.",
+    shortAnswer: "Event بـ ShouldBroadcast → WebSocket server (Reverb) → استقبال بـ Echo. القنوات الخاصة بتتأمّن من channels.php."
+  },
+  {
+    id: 41, level: 3, topic: "System Design",
+    question: "صمّم نظام حجز تذاكر يتحمّل ضغط عالي.",
+    explanation: "أهم تحدي في أي نظام حجز هو الـ Concurrency — ناس كتير بتحاول تحجز نفس الكرسي في نفس اللحظة. لازم تمنع الـ Double Booking مع إنك تفضل سريع.",
+    answer: "Pessimistic Lock على الكرسي + Hold مؤقّت (TTL في Redis) + Payment في Queue + Idempotency Key عشان تمنع تكرار الحجز + DB Transaction حوالين عملية التأكيد.",
+    example: `<span class="cm">// منع الـ Double Booking بـ Transaction + Lock</span>\n<span class="cls">DB</span>::<span class="fn">transaction</span>(<span class="kw">function</span> () <span class="kw">use</span> (<span class="var">$seatId</span>, <span class="var">$userId</span>) {\n    <span class="var">$seat</span> = <span class="cls">Seat</span>::<span class="fn">whereId</span>(<span class="var">$seatId</span>)->lockForUpdate()->first();\n\n    <span class="kw">if</span> (<span class="var">$seat</span>->status !== <span class="str">"available"</span>) {\n        <span class="kw">throw new</span> <span class="cls">SeatAlreadyBookedException</span>();\n    }\n    <span class="var">$seat</span>-><span class="fn">update</span>([<span class="str">"status"</span> => <span class="str">"booked"</span>, <span class="str">"user_id"</span> => <span class="var">$userId</span>]);\n});`,
+    tip: "استخدم Idempotency Key مع كل طلب حجز عشان لو العميل ضغط مرتين أو النت قطع، ميتعملش حجزين. خزّنه في Redis مع TTL.",
+    shortAnswer: "Lock على الكرسي + Hold مؤقّت في Redis + Payment في Queue + Idempotency Key + DB Transaction."
+  },
+  {
+    id: 42, level: 3, topic: "Scalability",
+    question: "ايه الفرق بين Vertical و Horizontal Scaling؟",
+    explanation: "Vertical Scaling معناه تكبّر السيرفر نفسه (RAM/CPU أكتر) — سهل بس ليه سقف. Horizontal Scaling معناه تزوّد عدد السيرفرات ورا Load Balancer — أصعب بس بيديك مرونة لا نهائية وتحمّل أعطال.",
+    answer: "Vertical = سيرفر أقوى (أسهل، محدود). Horizontal = سيرفرات أكتر (مرن، يتحمّل الأعطال، بس بيتطلب Stateless app + Shared session/cache زي Redis).",
+    example: `<span class="cm">// عشان Horizontal Scaling لازم التطبيق Stateless:</span>\nSESSION_DRIVER=redis\nCACHE_STORE=redis\nQUEUE_CONNECTION=redis\n<span class="cm">// كده أي سيرفر يقدر يخدم أي request لأن الـ state مش مخزّن محلياً</span>`,
+    tip: "ابدأ Vertical لأنه أرخص وأسرع تنفيذاً، وانتقل لـ Horizontal لما توصل لسقف السيرفر أو تحتاج High Availability.",
+    shortAnswer: "Vertical = سيرفر أقوى (محدود). Horizontal = سيرفرات أكتر + Stateless + Shared Redis."
+  },
+  {
+    id: 43, level: 3, topic: "Load Balancing",
+    question: "ازاي بيشتغل الـ Load Balancer وايه أهم الـ Algorithms؟",
+    explanation: "الـ Load Balancer بيوزّع الـ requests على أكتر من سيرفر عشان محدش يحمّل لوحده، وبيعمل Health Checks ويشيل أي سيرفر واقع.",
+    answer: "موزّع للطلبات على عدة سيرفرات مع Health Checks. خوارزميات شائعة: Round Robin (بالتساوي)، Least Connections (للأقل ضغطاً)، IP Hash (يثبّت العميل).",
+    example: `<span class="cm"># Nginx كـ Load Balancer</span>\nupstream laravel_app {\n    least_conn;\n    server 10.0.0.1:80;\n    server 10.0.0.2:80;\n    server 10.0.0.3:80;\n}\nserver {\n    location / { proxy_pass http://laravel_app; }\n}`,
+    tip: "لو محتاج Sticky Sessions استخدم IP Hash، لكن الأفضل تخلّي التطبيق Stateless (Redis للـ session).",
+    shortAnswer: "موزّع طلبات على سيرفرات + Health Checks. خوارزميات: Round Robin، Least Connections، IP Hash."
+  },
+  {
+    id: 44, level: 3, topic: "Database Indexing",
+    question: "ايه هو الـ Index وامتى يبقى مفيد وامتى يضر؟",
+    explanation: "الـ Index زي فهرس الكتاب — بيخلّي قواعد البيانات تلاقي الصفوف بسرعة من غير ما تمشي على الجدول كله (Full Table Scan). بس له تكلفة: بيبطّأ الـ INSERT/UPDATE وبياخد مساحة.",
+    answer: "Index بيسرّع الـ SELECT/WHERE/JOIN/ORDER BY، لكنه بيبطّأ الكتابة وبياخد مساحة. اعمله على الـ Foreign Keys وأعمدة البحث، وفكّر في Composite Index للفلترة بأكتر من عمود.",
+    example: `<span class="cls">Schema</span>::<span class="fn">table</span>(<span class="str">"orders"</span>, <span class="kw">function</span> (<span class="cls">Blueprint</span> <span class="var">$table</span>) {\n    <span class="var">$table</span>-><span class="fn">index</span>(<span class="str">"user_id"</span>);\n    <span class="var">$table</span>-><span class="fn">index</span>([<span class="str">"status"</span>, <span class="str">"created_at"</span>]);  <span class="cm">// Composite</span>\n});\n\n<span class="cm">// تحليل الاستعلام</span>\n<span class="cls">DB</span>::<span class="fn">select</span>(<span class="str">"EXPLAIN SELECT * FROM orders WHERE user_id = 5"</span>);`,
+    tip: "ترتيب الأعمدة في الـ Composite Index مهم: حط العمود الأعلى selectivity الأول واتبع قاعدة Left-most prefix.",
+    shortAnswer: "Index يسرّع القراءة لكن يبطّأ الكتابة. اعمله على FKs وأعمدة البحث، واستخدم EXPLAIN للتحقق."
+  },
+  {
+    id: 45, level: 3, topic: "Transactions & ACID",
+    question: "ايه هي الـ ACID وازاي تستخدم Transactions صح؟",
+    explanation: "الـ Transaction بتضمن إن مجموعة عمليات تتنفّذ كلها أو ولا واحدة (All-or-Nothing). ACID = Atomicity، Consistency، Isolation، Durability.",
+    answer: "استخدم DB::transaction() اللي بتعمل rollback تلقائي لو حصل Exception. لو محتاج تحكّم يدوي استخدم beginTransaction/commit/rollBack.",
+    example: `<span class="cm">// تلقائي — rollback لو في exception</span>\n<span class="cls">DB</span>::<span class="fn">transaction</span>(<span class="kw">function</span> () {\n    <span class="var">$account</span>-><span class="fn">decrement</span>(<span class="str">"balance"</span>, <span class="num">100</span>);\n    <span class="var">$receiver</span>-><span class="fn">increment</span>(<span class="str">"balance"</span>, <span class="num">100</span>);\n}, <span class="num">3</span>); <span class="cm">// 3 = محاولات retry لو Deadlock</span>`,
+    tip: "خلّي الـ Transaction أقصر وقت ممكن — متعملش API calls أو عمليات بطيئة جواها عشان متسبّبش Deadlocks.",
+    shortAnswer: "ACID = Atomicity/Consistency/Isolation/Durability. استخدم DB::transaction() لـ rollback تلقائي، وخلّيها قصيرة."
+  },
+  {
+    id: 46, level: 3, topic: "Race Conditions",
+    question: "ايه هي الـ Race Condition وازاي تتعامل معاها؟",
+    explanation: "الـ Race Condition بتحصل لما عمليتين بيقروا ويكتبوا نفس البيانات في نفس الوقت فتطلع نتيجة غلط (زي خصم مخزون لمنتج خلصت كميته).",
+    answer: "اتعامل معاها بـ Pessimistic Lock (lockForUpdate)، أو Optimistic Lock (عمود version)، أو Atomic DB operations (increment/decrement)، أو Atomic Locks في Cache (Cache::lock).",
+    example: `<span class="cm">// Atomic Lock في الكاش — يمنع تنفيذ نفس الكود مرتين</span>\n<span class="cls">Cache</span>::<span class="fn">lock</span>(<span class="str">"process-order-{$id}"</span>, <span class="num">10</span>)->block(<span class="num">5</span>, <span class="kw">function</span> () {\n    <span class="cm">// كود محمي — عملية واحدة بس تنفّذه في نفس الوقت</span>\n});`,
+    tip: "لو العملية مجرّد زيادة/نقصان رقم، استخدم increment()/decrement() لأنها Atomic وأسرع من الـ locking.",
+    shortAnswer: "تضارب وصول متزامن لنفس البيانات. الحل: lockForUpdate، Optimistic version، Atomic increment، أو Cache::lock."
+  },
+  {
+    id: 47, level: 3, topic: "Microservices vs Monolith",
+    question: "امتى تختار Microservices وامتى تفضّل الـ Monolith؟",
+    explanation: "الـ Monolith تطبيق واحد كل حاجة فيه مع بعض — أسهل وأسرع تطوير. الـ Microservices خدمات منفصلة — بتديك Scaling مستقل ومرونة، بس بتجيب تعقيد في الشبكة والـ deployment.",
+    answer: "ابدأ Monolith (أو Modular Monolith) لأغلب المشاريع. انتقل لـ Microservices لما يكبر الفريق، تحتاج Scaling مستقل لأجزاء معيّنة، أو فرق مختلفة محتاجة تشتغل باستقلال.",
+    example: `<span class="cm">// Monolith: استدعاء مباشر داخلي</span>\n<span class="var">$order</span> = <span class="var">$this</span>->orderService-><span class="fn">create</span>(<span class="var">$data</span>);\n\n<span class="cm">// Microservices: عبر الشبكة (HTTP/Queue/gRPC)</span>\n<span class="var">$response</span> = <span class="cls">Http</span>::<span class="fn">post</span>(<span class="str">"http://order-service/api/orders"</span>, <span class="var">$data</span>);\n<span class="cm">// لازم تتعامل مع: timeouts, retries, circuit breakers</span>`,
+    tip: "\"Don't start with microservices.\" معظم المشاكل بتتحل بـ Modular Monolith منظّم. الـ Microservices حل لمشكلة تنظيمية (فرق) أكتر منها تقنية.",
+    shortAnswer: "Monolith أسهل وأسرع للبداية. Microservices للفرق الكبيرة + Scaling مستقل، بثمن تعقيد الشبكة."
+  },
+  {
+    id: 48, level: 3, topic: "Event-Driven Architecture",
+    question: "ايه هي الـ Event-Driven Architecture وازاي تطبّقها؟",
+    explanation: "بدل ما الكود ينادي بعضه مباشرة (Tight Coupling)، الأجزاء بتتواصل عن طريق Events. ده بيفك الترابط ويسهّل التوسّع وإضافة سلوك جديد.",
+    answer: "تطلق Events وتعمل Listeners منفصلة (يفضل async عبر Queue). في الأنظمة الكبيرة بتستخدم Message Broker (Kafka/RabbitMQ).",
+    example: `<span class="cm">// الكود الأصلي بس بيطلق Event</span>\n<span class="cls">OrderPlaced</span>::<span class="fn">dispatch</span>(<span class="var">$order</span>);\n\n<span class="cm">// Listeners مستقلة (async)</span>\n<span class="kw">class</span> <span class="cls">SendOrderConfirmation</span> <span class="kw">implements</span> <span class="cls">ShouldQueue</span> {}\n<span class="kw">class</span> <span class="cls">UpdateInventory</span> <span class="kw">implements</span> <span class="cls">ShouldQueue</span> {}\n<span class="cm">// تقدر تضيف listener جديد من غير ما تعدّل كود الطلب</span>`,
+    tip: "خلّي الـ Events تعبّر عن حاجة حصلت بالفعل في الماضي (OrderPlaced مش PlaceOrder) — بيخلّي التصميم أوضح.",
+    shortAnswer: "تواصل غير مباشر عبر Events/Listeners (async) لفك الترابط. للأنظمة الكبيرة: Message Broker."
+  },
+  {
+    id: 49, level: 3, topic: "Queue Scaling",
+    question: "ازاي بتوسّع الـ Queue Workers وتتعامل مع الـ Failed Jobs؟",
+    explanation: "لما الضغط يزيد، Worker واحد مش هيكفّي. بتزوّد عدد الـ Workers وتقسّم الـ Jobs على Queues حسب الأولوية، ولازم تتعامل مع الـ jobs اللي بتفشل.",
+    answer: "زوّد Workers (Supervisor/Horizon)، قسّم Queues بالأولوية (high, default, low)، حدّد tries وbackoff وtimeout، وراقب الـ failed_jobs مع إمكانية retry.",
+    example: `<span class="kw">class</span> <span class="cls">ProcessPayment</span> <span class="kw">implements</span> <span class="cls">ShouldQueue</span> {\n    <span class="kw">public</span> <span class="var">$tries</span> = <span class="num">3</span>;\n    <span class="kw">public</span> <span class="var">$backoff</span> = [<span class="num">10</span>, <span class="num">30</span>, <span class="num">60</span>]; <span class="cm">// تأخير متصاعد</span>\n    <span class="kw">public function</span> <span class="fn">failed</span>(<span class="cls">Throwable</span> <span class="var">$e</span>): <span class="kw">void</span> { <span class="cm">// إشعار/تنظيف</span> }\n}\n<span class="cm"># php artisan queue:work --queue=high,default,low --tries=3</span>`,
+    tip: "استخدم Laravel Horizon لو على Redis — بيديك Dashboard وAuto-balancing للـ Workers ومراقبة لحظية.",
+    shortAnswer: "زوّد Workers (Supervisor/Horizon) + Queues بالأولوية + tries/backoff/timeout + متابعة failed_jobs."
+  },
+  {
+    id: 50, level: 3, topic: "Redis Use Cases",
+    question: "ايه استخدامات Redis في تطبيق Laravel؟",
+    explanation: "Redis قاعدة بيانات In-Memory سريعة جداً، بتستخدمها لأكتر من حاجة في نفس الوقت: كاش، سيشن، طابور، Rate Limiting، Locks، Leaderboards، وPub/Sub.",
+    answer: "Cache, Session, Queue, Rate Limiting, Atomic Locks, Real-time counters/leaderboards (Sorted Sets), وPub/Sub للـ Broadcasting. سريع جداً لأنه في الـ RAM.",
+    example: `<span class="cm">// عدّاد Atomic</span>\n<span class="cls">Redis</span>::<span class="fn">incr</span>(<span class="str">"post:{$id}:views"</span>);\n\n<span class="cm">// Leaderboard بـ Sorted Set</span>\n<span class="cls">Redis</span>::<span class="fn">zadd</span>(<span class="str">"leaderboard"</span>, <span class="num">1500</span>, <span class="str">"user:1"</span>);\n<span class="cls">Redis</span>::<span class="fn">zrevrange</span>(<span class="str">"leaderboard"</span>, <span class="num">0</span>, <span class="num">9</span>); <span class="cm">// أعلى 10</span>`,
+    tip: "خلّي بالك إن Redis في الـ RAM — حدّد maxmemory مع policy زي allkeys-lru عشان ميقعش السيرفر لما الذاكرة تمتلي.",
+    shortAnswer: "In-Memory سريع لـ: Cache/Session/Queue/Rate Limiting/Locks/Leaderboards/Pub-Sub."
+  },
+  {
+    id: 51, level: 3, topic: "High Traffic APIs",
+    question: "ازاي تحسّن API يخدم ملايين الطلبات؟",
+    explanation: "تحسين API عالي الضغط بيشتغل على كذا طبقة: قلّل الشغل لكل request (caching)، قلّل عدد الـ requests (CDN, pagination)، ووزّع الحِمل (queues).",
+    answer: "Caching (Redis + CDN)، حل مشكلة N+1، Pagination بدل تحميل الكل، نقل العمليات التقيلة للـ Queue، Rate Limiting، وDatabase Read Replicas.",
+    example: `<span class="cm">// كاش لنتيجة استعلام تقيلة + حل N+1 + pagination</span>\n<span class="var">$products</span> = <span class="cls">Cache</span>::<span class="fn">remember</span>(<span class="str">"products:page:{$page}"</span>, <span class="num">300</span>, <span class="kw">fn</span>() =>\n    <span class="cls">Product</span>::<span class="fn">with</span>(<span class="str">"category"</span>)->paginate(<span class="num">20</span>)\n);\n\n<span class="cm">// عملية تقيلة → Queue</span>\n<span class="cls">GenerateReport</span>::<span class="fn">dispatch</span>(<span class="var">$user</span>);`,
+    tip: "اقيس قبل ما تحسّن. استخدم Telescope/Debugbar محلياً وAPM (زي New Relic) في الإنتاج عشان تعرف الـ bottleneck الحقيقي فين.",
+    shortAnswer: "Caching + CDN + حل N+1 + Pagination + Queues + Rate Limiting + Read Replicas. وقِس قبل ما تحسّن."
+  },
+  {
+    id: 52, level: 3, topic: "Fault Tolerance",
+    question: "ازاي تخلّي النظام يتحمّل الأعطال (Resilient)؟",
+    explanation: "الأنظمة الموزّعة لازم تفترض إن أي جزء ممكن يقع. الـ Fault Tolerance معناها إن النظام يفضل شغّال (ولو بقدرة أقل) لما جزء يتعطّل، بدل ما يقع كله.",
+    answer: "Retries مع Backoff، Circuit Breaker (تقطع الاتصال بخدمة واقعة)، Timeouts، Fallbacks، وRedundancy. الهدف Graceful Degradation مش الانهيار الكامل.",
+    example: `<span class="cm">// Retry + Timeout على external call</span>\n<span class="var">$response</span> = <span class="cls">Http</span>::<span class="fn">timeout</span>(<span class="num">5</span>)->retry(<span class="num">3</span>, <span class="num">100</span>, <span class="kw">throw</span>: <span class="kw">false</span>)\n    -><span class="fn">get</span>(<span class="str">"https://payment-api.com/charge"</span>);\n\n<span class="kw">if</span> (<span class="var">$response</span>-><span class="fn">failed</span>()) {\n    <span class="cls">RetryPaymentLater</span>::<span class="fn">dispatch</span>(<span class="var">$order</span>); <span class="cm">// Fallback</span>\n}`,
+    tip: "حط Timeout على أي external call دايماً. الاتصال اللي بيستنى لأجل غير مسمّى بيستهلك الـ workers ويوقع النظام كله (Cascading Failure).",
+    shortAnswer: "Retries+Backoff، Circuit Breaker، Timeouts، Fallbacks، Redundancy → Graceful Degradation بدل الانهيار."
+  },
+  {
+    id: 53, level: 3, topic: "Logging & Monitoring",
+    question: "ازاي تراقب تطبيق في الإنتاج وتعرف المشاكل قبل العملاء؟",
+    explanation: "من غير مراقبة، انت أعمى في الإنتاج. لازم تجمع 3 حاجات: Logs (تفاصيل الأحداث)، Metrics (أرقام زي زمن الاستجابة)، وTracing، مع Alerts تنبّهك قبل ما العميل يشتكي.",
+    answer: "Structured logging (JSON) لمنصّة مركزية (Sentry/Datadog/ELK)، Metrics وAPM، Error tracking، Uptime checks، وAlerts على حدود معيّنة (error rate, latency).",
+    example: `<span class="cm">// Logging منظّم مع context</span>\n<span class="cls">Log</span>::<span class="fn">channel</span>(<span class="str">"slack"</span>)-><span class="fn">error</span>(<span class="str">"Payment failed"</span>, [\n    <span class="str">"order_id"</span> => <span class="var">$order</span>->id,\n    <span class="str">"amount"</span>   => <span class="var">$amount</span>,\n]);\n<span class="cm">// Sentry بيلتقط exceptions تلقائياً مع stack trace</span>`,
+    tip: "متسجّلش بيانات حساسة (باسوردات، توكنات، بيانات بطاقات) في الـ logs. استخدم $hidden وفلاتر تنقية قبل التسجيل.",
+    shortAnswer: "Logs + Metrics + Tracing لمنصّة مركزية (Sentry/Datadog/ELK) + Alerts. وبلاش بيانات حساسة في الـ logs."
+  },
+  {
+    id: 54, level: 3, topic: "API Versioning",
+    question: "ليه وازاي تعمل Versioning للـ API؟",
+    explanation: "لما عملاء (موبايل/طرف تالت) بيستخدموا الـ API، أي تغيير كاسر (breaking change) هيوقّع تطبيقاتهم. الـ Versioning بيخليك تطوّر من غير ما تكسر القديم.",
+    answer: "أشهر طريقة URI Versioning (/api/v1, /api/v2). نظّم الكود في Namespaces منفصلة، واستخدم API Resources مختلفة لكل نسخة.",
+    example: `<span class="cm">// routes/api.php</span>\n<span class="cls">Route</span>::<span class="fn">prefix</span>(<span class="str">"v1"</span>)->group(<span class="kw">fn</span>() =>\n    <span class="cls">Route</span>::<span class="fn">apiResource</span>(<span class="str">"users"</span>, <span class="cls">V1\\UserController</span>::<span class="kw">class</span>)\n);\n<span class="cls">Route</span>::<span class="fn">prefix</span>(<span class="str">"v2"</span>)->group(<span class="kw">fn</span>() =>\n    <span class="cls">Route</span>::<span class="fn">apiResource</span>(<span class="str">"users"</span>, <span class="cls">V2\\UserController</span>::<span class="kw">class</span>)\n);`,
+    tip: "حدّد سياسة Deprecation واضحة: سيب النسخة القديمة فترة، وبلّغ العملاء بـ header زي Sunset، قبل ما تشيلها نهائياً.",
+    shortAnswer: "علشان متكسرش العملاء وانت بتطوّر. الأشهر URI versioning (/api/v1) + namespaces وResources منفصلة + سياسة deprecation."
+  },
+  {
+    id: 55, level: 3, topic: "Data Consistency & CAP",
+    question: "ايه هي نظرية CAP والفرق بين Strong و Eventual Consistency؟",
+    explanation: "نظرية CAP بتقول إنك في النظام الموزّع تقدر تضمن اتنين بس من تلاتة وقت الـ Network Partition: Consistency، Availability، Partition Tolerance. عملياً لازم P، فبتختار بين C و A.",
+    answer: "وقت انقطاع الشبكة بتختار: CP (تضمن دقة البيانات بس ممكن ترفض الرد) أو AP (تفضل بترد بس البيانات ممكن تكون قديمة شوية = Eventual Consistency).",
+    example: `<span class="cm">// Strong Consistency: الرصيد لازم يكون مضبوط دلوقتي (CP)</span>\n<span class="cls">DB</span>::<span class="fn">transaction</span>(<span class="kw">fn</span>() => <span class="var">$account</span>-><span class="fn">decrement</span>(<span class="str">"balance"</span>, <span class="num">100</span>));\n\n<span class="cm">// Eventual Consistency: عدّاد اللايكات يتحدّث بعد ثواني عادي (AP)</span>\n<span class="cls">UpdateLikeCount</span>::<span class="fn">dispatch</span>(<span class="var">$post</span>)->onQueue(<span class="str">"low"</span>);`,
+    tip: "مش كل البيانات محتاجة Strong Consistency. حدّد لكل feature: ده محتاج دقة فورية (فلوس) ولا متحمّل تأخير بسيط (لايكات)؟",
+    shortAnswer: "CAP: تختار 2 من 3 وقت الـ partition. Strong = دقة فورية (فلوس)، Eventual = تأخير مقبول (لايكات)."
+  },
+  {
+    id: 56, level: 3, topic: "Security",
+    question: "ايه أهم الثغرات الأمنية وازاي Laravel بيحميك منها؟",
+    explanation: "أشهر ثغرات الويب (OWASP Top 10): SQL Injection، XSS، CSRF، Mass Assignment، Broken Auth. Laravel بيحميك من أغلبها افتراضياً بس لازم تفهم ازاي عشان متعطّلهاش بالغلط.",
+    answer: "SQL Injection (Eloquent/Bindings بتمنعها)، XSS (Blade escaping)، CSRF (token تلقائي)، Mass Assignment ($fillable)، وHashing للباسوردات (bcrypt/argon). + Validation وAuthorization دايماً.",
+    example: `<span class="cm">// آمن — Parameter binding يمنع SQL Injection</span>\n<span class="cls">User</span>::<span class="fn">where</span>(<span class="str">"email"</span>, <span class="var">$request</span>->email)-><span class="fn">first</span>();\n\n<span class="cm">// خطر — متعملش كده أبداً</span>\n<span class="cls">DB</span>::<span class="fn">select</span>(<span class="str">"SELECT * FROM users WHERE email = '$email'"</span>); <span class="cm">// ❌</span>\n\n<span class="cm">// XSS — Blade بيعمل escape تلقائي بـ &#123;&#123; &#125;&#125;، و {!! !!} بيطبع HTML خام (خطر)</span>`,
+    tip: "متستخدمش {!! !!} أو DB::raw مع أي input من المستخدم. وفعّل HTTPS، وحدّث الـ dependencies باستمرار (composer audit).",
+    shortAnswer: "OWASP: SQLi/XSS/CSRF/Mass Assignment. Laravel بيحمي افتراضياً (Eloquent، Blade escape، CSRF token، $fillable، bcrypt)."
+  },
+  {
+    id: 57, level: 3, topic: "Production Debugging",
+    question: "ازاي تعمل debug لمشكلة في الإنتاج من غير ما توقّع التطبيق؟",
+    explanation: "في الإنتاج مينفعش تفتح APP_DEBUG=true أو تحط dd() — ده بيكشف بيانات حساسة ويوقّع التجربة. لازم تعتمد على الـ logs والـ monitoring.",
+    answer: "اعتمد على Logs المنظّمة، Sentry/APM، وLaravel Telescope (محمي بـ auth). اعمل reproduce في staging. خلّي APP_DEBUG=false دايماً في الإنتاج.",
+    example: `<span class="cm"># .env في الإنتاج</span>\nAPP_DEBUG=false        <span class="cm"># أبداً true في الإنتاج</span>\nLOG_LEVEL=error\n\n<span class="cm">// بدل dd() استخدم logging مؤقت بـ context</span>\n<span class="cls">Log</span>::<span class="fn">debug</span>(<span class="str">"Checkout state"</span>, [<span class="str">"user"</span> => <span class="var">$user</span>->id]);\n<span class="cm"># php artisan pail (متابعة لحظية للوجز - Laravel 11+)</span>`,
+    tip: "Laravel Pail (من Laravel 11) بيخليك تتابع الـ logs لحظياً من الـ terminal بشكل مفلتر وجميل — ممتاز للـ debugging السريع.",
+    shortAnswer: "APP_DEBUG=false دايماً. اعتمد على Logs/Sentry/Telescope + reproduce في staging. استخدم php artisan pail للمتابعة."
+  },
+  {
+    id: 58, level: 3, topic: "API Security",
+    question: "ازاي تأمّن API عام (Public API)؟",
+    explanation: "الـ API العام معرّض لهجمات أكتر: brute force، abuse، data scraping. لازم طبقات حماية: مصادقة قوية، تحديد معدّل الطلبات، وValidation صارم.",
+    answer: "Authentication (Sanctum/OAuth)، Rate Limiting (throttle)، HTTPS إجباري، Input Validation، CORS مضبوط، Scopes/Abilities للتوكنات، وعدم كشف معلومات زيادة في الأخطاء.",
+    example: `<span class="cm">// Rate Limiting مخصّص حسب المستخدم/الـ IP</span>\n<span class="cls">RateLimiter</span>::<span class="fn">for</span>(<span class="str">"api"</span>, <span class="kw">fn</span>(<span class="cls">Request</span> <span class="var">$r</span>) =>\n    <span class="cls">Limit</span>::<span class="fn">perMinute</span>(<span class="num">60</span>)->by(<span class="var">$r</span>->user()?->id ?: <span class="var">$r</span>->ip())\n);\n\n<span class="cm">// Token بصلاحيات محدّدة (Abilities / Least Privilege)</span>\n<span class="var">$user</span>-><span class="fn">createToken</span>(<span class="str">"mobile"</span>, [<span class="str">"orders:read"</span>])->plainTextToken;`,
+    tip: "استخدم Token Abilities/Scopes عشان كل توكن يقدر يعمل اللي محتاجه بس (Least Privilege) — لو اتسرّب توكن الضرر يبقى محدود.",
+    shortAnswer: "Auth (Sanctum/OAuth) + Rate Limiting + HTTPS + Validation + CORS + Token Abilities (Least Privilege)."
+  },
+  {
+    id: 59, level: 3, topic: "Laravel 10 vs 11 vs 12",
+    question: "ايه الفرق بين Laravel 10 و 11 و 12؟ (مهم جداً للإنترفيو)",
+    explanation: "سؤال شائع جداً دلوقتي. الفكرة الكبيرة إن Laravel 11 عمل تبسيط جذري لهيكل المشروع (Slimmer Skeleton)، وLaravel 12 ركّز على الاستقرار وStarter Kits جديدة بأقل تغييرات كاسرة. الإصدارات بتنزل سنوياً (Q1 كل سنة).",
+    answer: "Laravel 10 = الهيكل التقليدي (Kernels + middleware في app/Http). Laravel 11 = هيكل مبسّط جذرياً (bootstrap/app.php مركزي، بدون Http/Console Kernel، providers في bootstrap/providers.php، per-second rate limiting، Health route، casts() method، CACHE_STORE). Laravel 12 = استقرار + Starter Kits جديدة (React/Vue/Livewire) بأقل breaking changes.",
+    example: `<span class="cm">// ===== Laravel 10: app/Http/Kernel.php =====</span>\n<span class="kw">protected</span> <span class="var">$middleware</span> = [ <span class="cm">/* global */</span> ];\n<span class="kw">protected</span> <span class="var">$middlewareGroups</span> = [ <span class="cm">/* web, api */</span> ];\n\n<span class="cm">// ===== Laravel 11/12: كله في bootstrap/app.php =====</span>\n<span class="kw">return</span> <span class="cls">Application</span>::<span class="fn">configure</span>(basePath: <span class="fn">dirname</span>(__DIR__))\n    -><span class="fn">withRouting</span>(web: __DIR__.<span class="str">"/../routes/web.php"</span>, health: <span class="str">"/up"</span>)\n    -><span class="fn">withMiddleware</span>(<span class="kw">fn</span>(<span class="cls">Middleware</span> <span class="var">$m</span>) => <span class="var">$m</span>-><span class="fn">append</span>(<span class="cls">CheckSubscription</span>::<span class="kw">class</span>))\n    -><span class="fn">create</span>();\n\n<span class="cm">// Laravel 11+: casts كـ method بدل property</span>\n<span class="kw">protected function</span> <span class="fn">casts</span>(): <span class="cls">array</span> {\n    <span class="kw">return</span> [<span class="str">"is_admin"</span> => <span class="str">"boolean"</span>];\n}`,
+    tip: "أهم نقاط للإنترفيو: (1) L11 شال الـ Kernels وجمّع الإعدادات في bootstrap/app.php. (2) CACHE_DRIVER بقى CACHE_STORE. (3) per-second rate limiting. (4) L12 إصدار صيانة/استقرار بـ Starter Kits جديدة. (5) الإصدارات بتنزل سنوياً.",
+    shortAnswer: "L10: هيكل تقليدي (Kernels). L11: هيكل مبسّط (bootstrap/app.php، بدون Kernels، casts() method، health route، CACHE_STORE). L12: استقرار + Starter Kits جديدة."
+  },
+  {
+    id: 60, level: 1, topic: "Request Lifecycle",
+    question: "شرح مختصر لـ Request Life Cycle في Laravel ومكان الـ Middleware بالضبط؟",
+    explanation: "الفكرة إن Laravel بيستقبل Request ويمرّره في Pipeline من الـ middleware قبل ما يوصل للـ controller، وبيرجع تاني في نفس الـ pipeline وهو خارج بالـ response.",
+    answer: "الترتيب الشائع: index.php → HTTP Kernel → (Global Middleware) → Routing يعمل Match للـ route → (Route/Group Middleware زي web/api + auth/admin) → Controller → Model/DB → Response → يرجع يمر على middleware في جزء after.",
+    example: `<span class="cm">// Middleware بتشتغل قبل وبعد الـ controller</span>\n<span class="kw">public function</span> <span class="fn">handle</span>(<span class="cls">Request</span> <span class="var">$request</span>, <span class="cls">Closure</span> <span class="var">$next</span>) {\n    <span class="cm">// BEFORE</span>\n    <span class="var">$response</span> = <span class="var">$next</span>(<span class="var">$request</span>);\n    <span class="cm">// AFTER</span>\n    <span class="kw">return</span> <span class="var">$response</span>;\n}`,
+    tip: "Route middleware (زي admin/auth) بتتطبق بعد ما الراوت اتحدد (Match) وقبل تنفيذ الـ Controller. Global middleware قبل الـ routing.",
+    shortAnswer: "index.php → Kernel → Global MW → Match Route → Route MW → Controller → Response (ثم after middleware)."
+  },
+  {
+    id: 61, level: 1, topic: "Middleware Position",
+    question: "الـ Middleware بتشتغل قبل الراوت ولا بعد الراوت؟",
+    explanation: "فيه نوعين: Global وRoute middleware، وكل واحد ليه مكان مختلف.",
+    answer: "Global Middleware: قبل الـ routing (قبل ما Laravel يحدد أنهي route). Route/Group Middleware: بعد ما الراوت اتحدد (Match) وقبل ما يدخل للـ controller. يعني Laravel الأول يلاقي /admin وبعدين يشغّل middleware بتاعها.",
+    tip: "لو admin middleware رجّعت redirect/403، الـ controller مش بيتنفّذ أصلاً.",
+    shortAnswer: "Global قبل routing، وRoute middleware بعد Match للراوت وقبل controller."
+  },
+  {
+    id: 62, level: 1, topic: "Service Provider",
+    question: "ايه هو الـ Service Provider في Laravel؟ وفرق register و boot؟",
+    explanation: "Service Provider هو نقطة الـ bootstrapping اللي Laravel بيجهّز فيها الخدمات ويربط الـ dependencies قبل ما التطبيق يشتغل.",
+    answer: "register(): لتسجيل bindings في الـ Service Container (bind/singleton). boot(): تهيئة وتشغيل بعد ما كل الـ providers اتسجلت (events, view data, paginator settings...).",
+    example: `<span class="kw">class</span> <span class="cls">AppServiceProvider</span> <span class="kw">extends</span> <span class="cls">ServiceProvider</span> {\n  <span class="kw">public function</span> <span class="fn">register</span>(): <span class="kw">void</span> {\n    <span class="var">$this</span>->app-><span class="fn">bind</span>(<span class="cls">PaymentGateway</span>::<span class="kw">class</span>, <span class="cls">StripeGateway</span>::<span class="kw">class</span>);\n  }\n  <span class="kw">public function</span> <span class="fn">boot</span>(): <span class="kw">void</span> {\n    <span class="cls">Paginator</span>::<span class="fn">useBootstrap</span>();\n  }\n}`,
+    tip: "جملة حفظ: register = سجّل، boot = شغّل بعد ما الكل اتسجّل.",
+    shortAnswer: "Bootstrapping للتطبيق: register للـ bindings، وboot للتهيئة بعد التسجيل."
+  },
+  {
+    id: 63, level: 1, topic: "OOP",
+    question: "الفرق بين private و protected؟",
+    explanation: "الاتنين لتحقيق Encapsulation، بس نطاق الوصول مختلف.",
+    answer: "private: متاح داخل نفس الـ class فقط. protected: متاح داخل الـ class وكمان داخل أي class وارث منه (child)، لكنه مش متاح من برّه.",
+    tip: "لو عايز child classes تستخدم property/method استخدم protected، لو عايزها محبوسة تماماً استخدم private.",
+    shortAnswer: "private للـ class نفسه فقط، protected للـ class والـ children."
+  },
+  {
+    id: 64, level: 1, topic: "OOP",
+    question: "الفرق بين Interface و Abstract Class في PHP/Laravel؟",
+    explanation: "الاتنين Abstraction، بس الـ interface عقد (contract) والـ abstract class ينفع يكون فيه تنفيذ مشترك.",
+    answer: "Interface: بتحدد signatures بس (إيه لازم يتنفّذ) وغالباً بدون logic، وتقدر class تعمل implements لأكتر من interface. Abstract class: تقدر تحط فيها properties + methods فيها logic + abstract methods، لكن class تقدر extends واحدة بس (single inheritance).",
+    tip: "استخدم Interface لو هدفك إلزام أكتر من تنفيذ بشكل موحّد. استخدم Abstract class لو عندك كود مشترك عايز تعيد استخدامه.",
+    shortAnswer: "Interface = contract فقط. Abstract class = contract + ممكن logic مشترك + extends واحدة فقط."
+  },
+  {
+    id: 65, level: 2, topic: "HTTP Methods",
+    question: "الفرق بين POST و PUT و PATCH؟",
+    explanation: "الخلط الشائع إن POST هو اللي بيعمل update كامل—لكن ده غالباً دور PUT.",
+    answer: "POST غالباً Create resource جديد. PUT تحديث كامل/استبدال كامل للـ resource الموجود. PATCH تحديث جزئي لحقول معينة في resource موجود.",
+    example: `<span class="cm">// REST examples</span>\nPOST  /posts       <span class="cm">// create</span>\nPUT   /posts/5     <span class="cm">// full update/replace</span>\nPATCH /posts/5     <span class="cm">// partial update</span>`,
+    tip: "في APIs: POST يرجّع 201 غالباً، وDELETE الناجح كتير يرجّع 204.",
+    shortAnswer: "POST=create، PUT=full update/replace، PATCH=partial update."
+  },
+  {
+    id: 66, level: 2, topic: "HTTP Status Codes",
+    question: "ايه أشهر HTTP Status Codes المهمة؟",
+    explanation: "مهم تفرق خصوصاً بين 401 و403 و422.",
+    answer: "200 OK، 201 Created، 204 No Content. 400 Bad Request. 401 Unauthorized (مش authenticated). 403 Forbidden (authenticated بس مش authorized). 404 Not Found. 405 Method Not Allowed. 409 Conflict. 422 Unprocessable Entity (validation errors في Laravel). 500 Internal Server Error. 503 Service Unavailable.",
+    tip: "جملة حفظ: 401 = مش عامل login/توكن، 403 = عامل login بس ممنوع، 422 = validation فشل.",
+    shortAnswer: "2xx نجاح، 4xx خطأ من العميل (401/403/404/422)، 5xx خطأ سيرفر."
+  },
+  {
+    id: 67, level: 2, topic: "Sync vs Async",
+    question: "الفرق بين Sync و Async؟ وإمتى أستخدم كل واحد؟",
+    explanation: "Sync = يستنى. Async = ما يستناش ويكمّل (أو يتنفّذ في الخلفية).",
+    answer: "Sync تنفيذ متسلسل: العملية لازم تخلص قبل اللي بعدها. Async: يبدأ العملية ويكمّل، والنتيجة تيجي لاحقاً (Promise/Queue). في Laravel: الشغل التقيل (emails/reports) الأفضل يتعمل async عبر queues.",
+    tip: "مش كل حاجة لازم تبقى async—لو نتيجة العملية لازم فوراً للمستخدم، خليها sync.",
+    shortAnswer: "Sync يستنى ويكمل، Async ما يستناش (خلفية/queue)."
+  },
+  {
+    id: 68, level: 2, topic: "Events & Listeners",
+    question: "Event Listener في Laravel Sync ولا Async؟ مين بيستنى مين؟",
+    explanation: "اللي يحدد هو نوع الـ listener نفسه.",
+    answer: "الـ Listener افتراضيًا Sync: request يستناه يخلص. لو الـ Listener implements ShouldQueue يبقى Async: يتبعت للـ queue والـ request ما يستناش، والـ worker ينفّذه بعدين.",
+    tip: "لو listener بيبعت emails أو بيعمل شغل تقيل، خليه queued.",
+    shortAnswer: "Sync listener يوقف الـ request، queued listener (ShouldQueue) async."
+  },
+  {
+    id: 69, level: 2, topic: "Service Container & DI",
+    question: "ايه هو Service Container وDependency Injection؟",
+    explanation: "دي أساس Laravel في بناء الكلاسات وحقن الـ dependencies تلقائياً.",
+    answer: "Service Container هو المسؤول عن resolve/build/bind للـ dependencies. Dependency Injection يعني الكلاس يعلن احتياجاته (constructor type-hint) والـ container يحقنها تلقائياً، بدل ما الكلاس ينشئ dependencies بنفسه.",
+    tip: "DI الحقيقي: الكلاس ما يناديش على container من جوه. هو يطلب اللي محتاجه، وLaravel يحقنه.",
+    shortAnswer: "Container يبني ويربط dependencies، وDI = حقن dependencies تلقائيًا عبر type-hint."
+  },
+  {
+    id: 70, level: 2, topic: "Singleton vs Bind",
+    question: "يعني ايه Singleton في Laravel Container؟ وفرقها عن bind؟",
+    explanation: "الاتنين طرق تسجيل dependencies، بس عدد الـ instances بيختلف.",
+    answer: "bind: كل resolve يعمل instance جديد. singleton: أول مرة يعمل instance واحدة وبعد كده يرجّع نفس النسخة كل مرة.",
+    example: `<span class="cm">// في Service Provider</span>\n<span class="var">$this</span>->app-><span class="fn">bind</span>(<span class="cls">Foo</span>::<span class="kw">class</span>, <span class="kw">fn</span>() => <span class="kw">new</span> <span class="cls">Foo</span>());\n<span class="var">$this</span>->app-><span class="fn">singleton</span>(<span class="cls">Bar</span>::<span class="kw">class</span>, <span class="kw">fn</span>() => <span class="kw">new</span> <span class="cls">Bar</span>());`,
+    tip: "Singleton مفيد للخدمات التقيلة أو اللي عايزها نسخة واحدة (بحذر).",
+    shortAnswer: "bind = new instance كل مرة، singleton = نفس instance كل مرة."
+  },
+  {
+    id: 71, level: 3, topic: "Performance",
+    question: "لو الأبلكيشن بطيء أو الداتابيز بترجع ببطء: إيه الحلول؟",
+    explanation: "ابدأ بتحديد الـ bottleneck (DB ولا كود ولا IO) وبعدين اشتغل طبقات.",
+    answer: "أولاً Profiling (Telescope/Debugbar/APM + slow query log + EXPLAIN). حلول DB: indexes، حل N+1 بـ with()، pagination، select columns، تحسين joins. حلول Laravel: caching (Redis + Cache::remember)، queues للشغل التقيل، config/route cache، optimize autoloader. حلول Infra: scaling، read replicas، ضبط DB resources وIO، CDN للـ static.",
+    tip: "قاعدة: قِس قبل ما تحسّن—متخمنش.",
+    shortAnswer: "Profiling → تحسين queries/indexes/N+1 → caching/queues → scaling/read replicas."
+  },
+  {
+    id: 72, level: 1, topic: "Run PHP File",
+    question: "ازاي تشغّل ملف PHP لوحده؟ (مش داخل Laravel)",
+    explanation: "تقدر تشغّله CLI أو على سيرفر بسيط.",
+    answer: "في التيرمنال: php file.php. في المتصفح: شغّل built-in server: php -S localhost:8000 ثم افتح http://localhost:8000/file.php.",
+    tip: "CLI مناسب للـ scripts، والمتصفح محتاج server (حتى لو built-in).",
+    shortAnswer: "CLI: php file.php. Browser: php -S localhost:8000 ثم افتح الملف."
+  },
+  {
+    id: 73, level: 2, topic: "Spatie Permission",
+    question: "إيه هي Spatie Laravel Permission وليه بنستخدمها؟",
+    explanation: "Package مشهورة جداً لإدارة Roles/Permissions في Laravel.",
+    answer: "بتديك Roles (admin/editor) وPermissions (create/edit/delete) وتربطهم بالمستخدمين. بتسهّل الـ authorization بدل logic متكرر في الكود، وبتخلّي الصلاحيات قابلة للتوسع.",
+    tip: "دي للـ Authorization (مسموح يعمل إيه)، مش Authentication (هو مين).",
+    shortAnswer: "Package لإدارة Roles & Permissions بشكل منظم وقابل للتوسع."
+  },
+  {
+    id: 74, level: 2, topic: "Inertia + React",
+    question: "إيه هو Inertia.js وإزاي بيدخل React في Laravel؟ وهل هو أحسن للـ SEO؟",
+    explanation: "Inertia بيخليك تعمل SPA experience بس routing/controller يفضلوا Laravel.",
+    answer: "Laravel يظل ماسك routes/controllers، وبيرجع Pages React عبر Inertia بدل Blade. ده يقلّل الحاجة لـ API منفصل ويخلي التطوير أسهل. بالنسبة للـ SEO: Inertia مش SSR افتراضياً؛ SEO القوي غالباً مع SSR/SSG (أو Blade). Inertia ممكن تعمل له SSR لكن ده إعداد إضافي.",
+    tip: "Inertia ممتاز للـ dashboards/apps بعد login. لو موقع محتواه عام وSEO مهم جداً، فكر في SSR/SSG.",
+    shortAnswer: "Inertia = SPA-like داخل Laravel بدون API منفصل؛ SEO مش تلقائي إلا لو فعلت SSR."
+  },
+  {
+    id: 75, level: 3, topic: "DDD",
+    question: "إيه هو Domain-Driven Design (DDD) ببساطة؟ ومتى نستخدمه؟",
+    explanation: "أسلوب تصميم وتنظيم كود للمشاريع الكبيرة: الدومين (قواعد البزنس) هو الأساس.",
+    answer: "DDD بيركّز إنك تبني الكود حوالين مفاهيم البزنس (Orders/Payments/Refunds) بقواعد واضحة، وتستعمل Ubiquitous Language، وتفصل Bounded Contexts. مناسب لما الـ business rules معقدة وفريق كبير. في CRUD بسيط غالباً بيبقى زيادة.",
+    tip: "DDD مش هدفه شكل فولدرات حلوة—هدفه تقليل التعقيد وفصل الدومين عن التفاصيل.",
+    shortAnswer: "تنظيم السيستم حوالين الدومين وقواعد البزنس للمشاريع المعقدة."
+  },
+  {
+    id: 76, level: 2, topic: "DTO",
+    question: "إيه هو DTO (Data Transfer Object) وليه مفيد؟",
+    explanation: "DTO كائن لنقل البيانات بين طبقات السيستم بدل arrays مبعثرة.",
+    answer: "بتستخدم DTO عشان تنضّف signatures بتاعة services/use-cases، وتفصل request عن business logic، وتقلل أخطاء البيانات. بدل $request->all() تبعت DTO واضح فيه الحقول المطلوبة.",
+    tip: "DTO مفيد جداً مع Service Layer/DDD، وبيسهّل الاختبار والتغيير.",
+    shortAnswer: "كائن لنقل البيانات بين الطبقات بشكل منظم بدل arrays عشوائية."
+  }
+];
+
+/* ==================== State ==================== */
+let currentTab = "1"; // "1", "2", "3", or "bm"
+let currentId = Number(localStorage.getItem("lv_currentId") || "") || null;
+let searchTerm = "";
+let bookmarks = JSON.parse(localStorage.getItem("lv_bookmarks") || "[]");
+let visited = JSON.parse(localStorage.getItem("lv_visited") || "[]");
+
+/* ==================== Helpers ==================== */
+function saveState() {
+  try {
+    localStorage.setItem("lv_bookmarks", JSON.stringify(bookmarks));
+    localStorage.setItem("lv_visited", JSON.stringify(visited));
+    localStorage.setItem("lv_currentId", String(currentId ?? ""));
+  } catch (e) {}
+}
+
+function levelName(lv) {
+  return lv === 1 ? "أساسي" : lv === 2 ? "متوسط" : "متقدم";
+}
+
+function questionsByLevel(lv) {
+  return questions.filter(q => q.level === lv);
+}
+
+function filteredQuestions() {
+  if (searchTerm) {
+    const t = searchTerm.toLowerCase();
+    return questions.filter(q =>
+      (q.question + " " + q.topic + " " + q.answer + " " + q.shortAnswer).toLowerCase().includes(t)
+    );
+  }
+  if (currentTab === "bm") {
+    return questions.filter(q => bookmarks.includes(q.id));
+  }
+  return questionsByLevel(Number(currentTab));
+}
+
+function sec(title, bodyHtml, open) {
+  return `
+    <div class="sec ${open ? "open" : ""}">
+      <div class="sec-head" onclick="this.parentElement.classList.toggle('open')">
+        <span>${title}</span>
+        <span class="chev">▾</span>
+      </div>
+      <div class="sec-body">
+        <div class="sec-inner-wrap">${bodyHtml}</div>
+      </div>
+    </div>`;
+}
+
+function mkCode(code) {
+  return `
+    <div class="code-wrap">
+      <div class="code-bar">
+        <span class="code-lang">Code</span>
+        <button class="copy-btn" onclick="cpCode(this)">نسخ</button>
+      </div>
+      <pre class="code"><code>${code}</code></pre>
+    </div>`;
+}
+
+function mkShort(text) {
+  return `<div class="short"><span class="short-lbl">⚡ إجابة سريعة</span>${text}</div>`;
+}
+
+function mkTip(text) {
+  return `<div class="tip">💡 <b>نصيحة:</b> ${text}</div>`;
+}
+
+/* ==================== Render ==================== */
+function renderProgress() {
+  const total = questions.length;
+  const done = visited.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const fill = document.getElementById("progressFill");
+  const label = document.getElementById("progressLabel");
+  if (fill) fill.style.width = pct + "%";
+  if (label) label.textContent = `${done}/${total} · ${pct}%`;
+}
+
+function renderStats() {
+  const stats = document.getElementById("drawerStats");
+  if (!stats) return;
+  const counts = [1, 2, 3].map(lv => {
+    const all = questionsByLevel(lv);
+    return { lv, total: all.length, seen: all.filter(q => visited.includes(q.id)).length };
+  });
+  stats.innerHTML =
+    counts.map(c => `
+      <div class="stat lv${c.lv}">
+        <div class="stat-num">${c.seen}/${c.total}</div>
+        <div class="stat-lbl">${levelName(c.lv)}</div>
+      </div>`).join("") +
+    `<div class="stat bm">
+      <div class="stat-num">${bookmarks.length}</div>
+      <div class="stat-lbl">المحفوظ</div>
+    </div>`;
+}
+
+function renderNavTabs() {
+  document.querySelectorAll(".level-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.level === currentTab && !searchTerm);
+  });
+}
+
+function renderSidebar() {
+  const nav = document.getElementById("navList");
+  const count = document.getElementById("drawerCount");
+  if (!nav) return;
+
+  const list = filteredQuestions();
+  if (count) {
+    if (searchTerm) {
+      count.textContent = `${list.length} نتيجة بحث`;
+    } else if (currentTab === "bm") {
+      count.textContent = `${list.length} سؤال محفوظ`;
+    } else {
+      count.textContent = `${list.length} سؤال · ${levelName(Number(currentTab))}`;
+    }
+  }
+
+  if (!list.length) {
+    nav.innerHTML = `<div class="empty">${currentTab === "bm" && !searchTerm ? "مفيش أسئلة محفوظة لسه ☆" : "مفيش نتائج 🔍"}</div>`;
+    return;
+  }
+
+  nav.innerHTML = list.map((q, idx) => `
+    <div class="nav-item lv${q.level} ${q.id === currentId ? "active" : ""} ${visited.includes(q.id) ? "seen" : ""}" onclick="goTo(${q.id})">
+      <span class="nav-dot"></span>
+      <span class="nav-num">${idx + 1}</span>
+      <span class="nav-txt">${q.topic}</span>
+      ${bookmarks.includes(q.id) ? '<span class="nav-bm">★</span>' : ""}
+    </div>`).join("");
+}
+
+function prevQuestion(q) {
+  const l = filteredQuestions();
+  const i = l.findIndex(x => x.id === q.id);
+  return i > 0 ? l[i - 1] : null;
+}
+
+function nextQuestion(q) {
+  const l = filteredQuestions();
+  const i = l.findIndex(x => x.id === q.id);
+  return i >= 0 && i < l.length - 1 ? l[i + 1] : null;
+}
+
+function renderBottomBar(q) {
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const pill = document.getElementById("indexPill");
+  const bmBtn = document.getElementById("bottomBmBtn");
+
+  const list = filteredQuestions();
+  const idx = q ? list.findIndex(x => x.id === q.id) : -1;
+
+  if (prevBtn) prevBtn.disabled = !(q && prevQuestion(q));
+  if (nextBtn) nextBtn.disabled = !(q && nextQuestion(q));
+  if (pill) pill.textContent = idx >= 0 ? `${idx + 1} / ${list.length}` : `0 / ${list.length}`;
+  if (bmBtn) {
+    const isBm = q && bookmarks.includes(q.id);
+    bmBtn.textContent = isBm ? "★" : "☆";
+    bmBtn.classList.toggle("on", !!isBm);
+    bmBtn.disabled = !q;
+  }
+}
+
+function renderQuestion(q) {
+  const main = document.getElementById("content");
+  if (!main) return;
+
+  if (!q) {
+    main.innerHTML = `<div class="placeholder">اختار سؤال من القائمة عشان تبدأ 👈</div>`;
+    renderBottomBar(null);
+    return;
+  }
+
+  markVisited(q.id);
+  main.innerHTML = `
+    <div class="content-inner">
+      <div class="q-head">
+        <div class="q-meta">
+          <span class="badge lv${q.level}">${levelName(q.level)}</span>
+          <span class="q-topic">${q.topic}</span>
+        </div>
+        <span class="q-id-tag">#${q.id}</span>
+      </div>
+      <h1 class="q-title">${q.question}</h1>
+      ${mkShort(q.shortAnswer)}
+      ${sec("📖 الشرح", `<p>${q.explanation}</p>`, true)}
+      ${sec("✅ الإجابة النموذجية", `<p>${q.answer}</p>`, true)}
+      ${q.example ? sec("💻 مثال كود", mkCode(q.example), true) : ""}
+      ${q.tip ? mkTip(q.tip) : ""}
+    </div>`;
+
+  main.scrollTop = 0;
+  renderBottomBar(q);
+}
+
+/* ==================== Actions ==================== */
+function openDrawer(focusSearch = false) {
+  const d = document.getElementById("drawer");
+  const b = document.getElementById("backdrop");
+  if (d) d.classList.add("open");
+  if (b) b.classList.add("show");
+  if (focusSearch) {
+    setTimeout(() => {
+      const s = document.getElementById("searchInput");
+      if (s) s.focus();
+    }, 180);
+  }
+}
+
+function closeDrawer() {
+  const d = document.getElementById("drawer");
+  const b = document.getElementById("backdrop");
+  if (d) d.classList.remove("open");
+  if (b) b.classList.remove("show");
+}
+
+function selectTab(tab) {
+  currentTab = String(tab);
+  searchTerm = "";
+  const search = document.getElementById("searchInput");
+  const clearBtn = document.getElementById("clearSearchBtn");
+  if (search) search.value = "";
+  if (clearBtn) clearBtn.classList.remove("show");
+
+  const list = filteredQuestions();
+  if (list.length) {
+    currentId = list[0].id;
+    saveState();
+  }
+  renderNavTabs();
+  renderSidebar();
+  renderQuestion(questions.find(q => q.id === currentId) || null);
+}
+
+function handleSearch(value) {
+  searchTerm = value.trim();
+  const clearBtn = document.getElementById("clearSearchBtn");
+  if (clearBtn) clearBtn.classList.toggle("show", searchTerm.length > 0);
+  renderNavTabs();
+  renderSidebar();
+  renderBottomBar(questions.find(q => q.id === currentId) || null);
+}
+
+function goTo(id) {
+  currentId = id;
+  saveState();
+  const q = questions.find(x => x.id === id);
+  if (q && !searchTerm && currentTab !== "bm") {
+    currentTab = String(q.level);
+  }
+  renderNavTabs();
+  renderSidebar();
+  renderQuestion(q);
+  closeDrawer();
+}
+
+function toggleBookmark(id) {
+  if (!id) return;
+  const i = bookmarks.indexOf(id);
+  if (i === -1) {
+    bookmarks.push(id);
+    showToast("اتحفظ في المفضلة ★");
+  } else {
+    bookmarks.splice(i, 1);
+    showToast("اتشال من المحفوظات");
+  }
+  saveState();
+  renderSidebar();
+  renderStats();
+  renderBottomBar(questions.find(q => q.id === currentId) || null);
+}
+
+function markVisited(id) {
+  if (!visited.includes(id)) {
+    visited.push(id);
+    saveState();
+    renderProgress();
+    renderStats();
+    renderSidebar();
+  }
+}
+
+function cpCode(btn) {
+  const codeEl = btn.closest(".code-wrap").querySelector("code");
+  const text = codeEl ? codeEl.innerText : "";
+  const onSuccess = () => {
+    const old = btn.textContent;
+    btn.textContent = "اتنسخ ✓";
+    btn.classList.add("copied");
+    showToast("تم نسخ الكود ✓");
+    setTimeout(() => {
+      btn.textContent = old;
+      btn.classList.remove("copied");
+    }, 1500);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+  } else {
+    fallbackCopy(text, onSuccess);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    cb();
+  } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* ==================== Swipe Gestures ==================== */
+function setupSwipe() {
+  const content = document.getElementById("content");
+  if (!content) return;
+  let startX = 0, startY = 0, ignore = false;
+
+  content.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return;
+    ignore = !!e.target.closest(".code, .code-wrap");
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  content.addEventListener("touchend", e => {
+    if (ignore || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+    const q = questions.find(x => x.id === currentId);
+    if (!q) return;
+
+    // RTL: swipe left -> next, swipe right -> prev
+    if (dx < 0 && nextQuestion(q)) goTo(nextQuestion(q).id);
+    else if (dx > 0 && prevQuestion(q)) goTo(prevQuestion(q).id);
+  }, { passive: true });
+}
+
+/* ==================== Init ==================== */
+function init() {
+  const search = document.getElementById("searchInput");
+  const clearBtn = document.getElementById("clearSearchBtn");
+  if (search) search.addEventListener("input", e => handleSearch(e.target.value));
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      search.value = "";
+      handleSearch("");
+      search.focus();
+    });
+  }
+
+  document.querySelectorAll(".level-tab").forEach(btn => {
+    btn.addEventListener("click", () => selectTab(btn.dataset.level));
+  });
+
+  document.getElementById("menuBtn")?.addEventListener("click", () => openDrawer(false));
+  document.getElementById("quickSearchBtn")?.addEventListener("click", () => openDrawer(true));
+  document.getElementById("closeDrawerBtn")?.addEventListener("click", closeDrawer);
+  document.getElementById("backdrop")?.addEventListener("click", closeDrawer);
+  document.getElementById("indexPill")?.addEventListener("click", () => openDrawer(false));
+
+  document.getElementById("prevBtn")?.addEventListener("click", () => {
+    const q = questions.find(x => x.id === currentId);
+    if (q && prevQuestion(q)) goTo(prevQuestion(q).id);
+  });
+  document.getElementById("nextBtn")?.addEventListener("click", () => {
+    const q = questions.find(x => x.id === currentId);
+    if (q && nextQuestion(q)) goTo(nextQuestion(q).id);
+  });
+  document.getElementById("bottomBmBtn")?.addEventListener("click", () => toggleBookmark(currentId));
+
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "Escape") closeDrawer();
+    const q = questions.find(x => x.id === currentId);
+    if (!q) return;
+    if (e.key === "ArrowRight" && prevQuestion(q)) goTo(prevQuestion(q).id);
+    if (e.key === "ArrowLeft" && nextQuestion(q)) goTo(nextQuestion(q).id);
+  });
+
+  setupSwipe();
+
+  const saved = Number(localStorage.getItem("lv_currentId") || "") || null;
+  const savedQ = saved ? questions.find(q => q.id === saved) : null;
+  if (savedQ) {
+    currentTab = String(savedQ.level);
+    currentId = savedQ.id;
+    renderNavTabs();
+    renderSidebar();
+    renderQuestion(savedQ);
+  } else {
+    selectTab("1");
+  }
+  renderProgress();
+  renderStats();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
